@@ -571,7 +571,7 @@
   },
   "lostFinding": {
     "az": "Yeni yol axtarılır…",
-    "en": "Finding a new way…",
+    "en": "Rerouting…",
     "et": "Otsin uut teed…",
     "ru": "Ищем новый путь…"
   },
@@ -604,6 +604,12 @@
     "en": "{dist} from it",
     "et": "Teest {dist} eemal",
     "ru": "В {dist} от него"
+  },
+  "lostRerouting": {
+    "az": "Yeni yol axtarılır",
+    "en": "Rerouting",
+    "et": "Otsin uut teed",
+    "ru": "Ищем новый путь"
   },
   "mapBikePaths": {
     "az": "Velosiped yolları",

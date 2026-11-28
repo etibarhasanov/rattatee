@@ -2,8 +2,9 @@
 
 The turns of a way are said aloud in recordings of the owner's voice — see
 `Rattatee/Core/Guide.swift` — and in Russian by a made one, Dmitri's. This
-is the dictionary: fifteen phrases, each in English, Estonian, Russian and
-Azerbaijani, sixty recordings in all.
+is the dictionary: sixteen phrases, each in English, Estonian, Russian and
+Azerbaijani, sixty-four recordings in all — sixty of them made, and
+**Rerouting** still to say (**Still to record** below).
 
 The app joins them. Before a corner it plays **In 200 metres** and then the
 turn; at the corner it plays the turn alone. So each phrase is recorded on
@@ -27,6 +28,22 @@ tunnel**, so the second does not cut the first off.
 | `tunnel` | Enter the tunnel | Sõida tunnelisse | Въезжайте в тоннель | Tunelə gir |
 | `off` | You're off the way | Oled teelt maas | Вы сошли с пути | Yoldan çıxdın |
 | `wrong-way` | Going the wrong way | Vale suund | Вы едете не в ту сторону | Yanlış istiqamətdə gedirsən |
+| `rerouting` | Rerouting | Otsin uut teed | Ищем новый путь | Yeni yol axtarılır |
+
+**Go straight** is also what is said after two minutes of nothing, on a
+stretch with no corner within 300 m, so a rider knows the app is still
+with them (`Guide.assure`). It is the same recording.
+
+## Still to record
+
+`rerouting`, added on 2026-11-28, in all four: it is said when the rider
+has left the way and a new one is being asked for, where until then the
+new way arrived with no word. The words in the table are the screen's own
+— "Finding a new way…" in each language, and "Rerouting" in English at
+the owner's word — and are yours to change. Until the files are there the
+phone's own voice reads it in English and Russian, and Estonian and
+Azerbaijani hear nothing before the new way's first turn. Russian is
+Dmitri's to say, made as the others were.
 
 ## The greeting
 
