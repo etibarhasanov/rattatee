@@ -63,6 +63,18 @@ Three tabs.
     middle, and **Pause** and **Finish** the foot. It carries on with the
     screen off and the app in the background; iOS shows its blue location
     pill while it does.
+
+    **The map is close, and opened it is back on the rider.** Setting off
+    — Start, Go, Resume, Keep riding — glides the map to the rider with
+    half a kilometre of street across the screen, as Waze and Google's map
+    do, where until 2026-11-28 it was left as near as it happened to be and
+    Start moved nothing. Dragged or pinched, the map stays as the
+    rider put it; and each time the phone is opened mid-ride — unlocked, or
+    the app brought back to the front — it is close on the rider again, at
+    once, where before a thumb on the map had stopped it following for the
+    rest of the ride. Only while a ride is being recorded: before one the
+    map is for finding somewhere to go, and paused it shows the whole ride.
+    It asks the website for nothing (`Views/RideMap.swift`).
   - *Paused* — the same, greyed; nothing is recorded and the clock the
     average is taken over stops. **Resume**, Finish.
   - *Nice ride* — when it began and ended, and the ride's own numbers:

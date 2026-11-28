@@ -25,7 +25,7 @@ struct RecordTab: View {
         let ride = store.current ?? outcome
         // Before a ride, with somewhere to go, the map shows the whole way;
         // otherwise it keeps the phone in the middle while there is no ride
-        // or one is being recorded.
+        // or one is being recorded — from close by, once one is.
         let planning = ride == nil && store.goal != nil
         // Riding is a different screen from getting ready to: the numbers
         // go to the top, where they can be read at a glance off a
@@ -39,6 +39,9 @@ struct RecordTab: View {
                     goal: store.goal,
                     here: store.recorder.here,
                     follow: !store.demo && !planning && (ride == nil || ride?.status == .recording),
+                    // Riding, the map is close on the rider, and is put
+                    // back there each time the phone is opened (`RideMap`).
+                    riding: ride?.status == .recording,
                     // Somewhere to go is chosen before a ride or during one,
                     // with no need to pause or finish. While riding, a
                     // touch chooses only where there is nowhere to go yet:

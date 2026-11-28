@@ -59,6 +59,33 @@ import SwiftUI
 /// off the screen; that one is framed straight away, rider and place, and
 /// the way then settles inside nearly the same frame.
 ///
+/// RIDING, THE MAP IS CLOSE, AND OPENED IT IS BACK ON THE RIDER
+///
+/// Until 2026-11-28 setting off only asked the map to follow, and how close
+/// following is is the map's own business: Go, with the whole way across
+/// town in the frame, went as near as MapKit takes it and no nearer, and
+/// Start, with the map following already, moved nothing at all. And a thumb
+/// on the map stops the following for good, so a phone taken out of a
+/// pocket mid-ride showed wherever it had last been dragged to. The owner
+/// asked for what Waze and Google's map do.
+///
+/// So setting off — Start, Go, Resume, Keep riding — glides the map to the
+/// riding view: the rider in the middle and `street` metres of street
+/// across the screen, turned and tilted as the rider left it. And each time
+/// the phone is opened on a ride being recorded — unlocked, or the app
+/// brought back to the front — the map is put there again, at once and
+/// with no glide, so it is where the rider is by the time they look. In
+/// between it is the rider's: dragged or pinched it stays as they put it
+/// until the phone is next opened, or the locate button is pressed.
+///
+/// Only while a ride is being recorded. Before one the map is for finding
+/// somewhere to go, and coming back to it from another app moves nothing;
+/// paused, it shows the whole ride.
+///
+/// It asks the website for nothing. The bike paths' pictures are asked for
+/// by what is on the screen, so how close the riding view is decides how
+/// many: `street` is about the zoom their sum was made at (`BikePaths`).
+///
 /// WHY IT IS AN MKMapView
 ///
 /// It was SwiftUI's `Map` until 2026-11-19, and SwiftUI's `Map` draws
@@ -80,6 +107,9 @@ struct RideMap: View {
     var here: CLLocationCoordinate2D?
     /// Keep the phone's position in the middle, or show the whole line.
     let follow: Bool
+    /// A ride is being recorded: the following is from close by, and the
+    /// phone opened goes back to it — RIDING, THE MAP IS CLOSE, above.
+    var riding = false
     /// Somewhere to go, touched: a tap on a place Apple's map drew, with
     /// its name and where it is, or a hold anywhere, with no name and the
     /// point under the finger. Nil when neither does anything: on the save
@@ -94,8 +124,18 @@ struct RideMap: View {
     @AppStorage("bikePaths") private var bikePaths = false
     @Environment(\.colorScheme) private var scheme
 
+    /// How many times the phone has been opened on the app: the screen
+    /// unlocked, or the app brought back to the front. Counted from the
+    /// background and not from every time the app is active again, which
+    /// it also is after a glance at Control Centre or a banner pulled down
+    /// — the map has not been away then, and is not moved.
+    @Environment(\.scenePhase) private var phase
+    @State private var away = false
+    @State private var opened = 0
+
     var body: some View {
-        MapCanvas(lines: lines, stations: stations, goal: goal, here: here, follow: follow, whole: points.count > 1,
+        MapCanvas(lines: lines, stations: stations, goal: goal, here: here, follow: follow,
+                  near: follow && riding, opened: opened, whole: points.count > 1,
                   bikePaths: bikePaths,
                   // The lines are coloured when they are made, so a change
                   // of colour or of light and dark has to make them again.
@@ -106,6 +146,14 @@ struct RideMap: View {
             // And above Apple's mark, short of the button.
             .overlay(alignment: .bottomLeading) {
                 if bikePaths { credit.padding(.leading, 8).padding(.bottom, 30).padding(.trailing, 64) }
+            }
+            .onChange(of: phase) { _, now in
+                if now == .background {
+                    away = true
+                } else if now == .active, away {
+                    away = false
+                    opened += 1
+                }
             }
     }
 
@@ -303,10 +351,10 @@ struct MapLine {
 ///   that square; MapKit does not retry by itself.
 ///
 /// How often: a screen is about a dozen pictures. Riding with the map
-/// following, at 17 km/h and a street-level zoom, a new row of four comes
-/// into view every minute or so — some two hundred an hour the first time
-/// along a street, and none the second. With the screen off the map is not
-/// drawn and nothing is asked.
+/// following, at 17 km/h and the riding view's zoom (`street`), a new row
+/// of four comes into view every minute or so — some two hundred an hour
+/// the first time along a street, and none the second. With the screen off
+/// the map is not drawn and nothing is asked.
 ///
 /// The address is as CyclOSM publishes it for its lite layer. It was
 /// written on 2026-11-19 from a session that could not reach it, so the
@@ -477,6 +525,10 @@ private struct MapCanvas: UIViewRepresentable {
     let goal: Goal?
     let here: CLLocationCoordinate2D?
     let follow: Bool
+    /// Following a ride being recorded, which is from close by.
+    let near: Bool
+    /// How many times the phone has been opened on the app.
+    let opened: Int
     /// Whether there is a line ridden to show the whole of, when the map
     /// is not following.
     let whole: Bool
@@ -566,8 +618,18 @@ private struct MapCanvas: UIViewRepresentable {
         /// What the camera last answered to, so it moves on a change and
         /// not on every redraw. Nil before the first.
         private var follow: Bool?
+        private var near = false
+        private var opened = 0
         private var goalID: String?
         private var looking = false
+
+        /// The riding view is owed: it was asked for before the phone had
+        /// said where it is, which Start on a new install is.
+        private var owed = false
+        /// The glide to the riding view that is on its way, by its number
+        /// and where it is going. Nil when none is.
+        private var glide: (turn: Int, to: MKMapCamera)?
+        private var glides = 0
 
         /// When a hold last dropped a pin, or was let go, so a place the
         /// map drew under the same finger is not chosen as well.
@@ -590,6 +652,19 @@ private struct MapCanvas: UIViewRepresentable {
         /// place it drew, in seconds: it says so a moment after the finger
         /// lifts, once it is sure a tap was not the first of two.
         static let sameTouch: TimeInterval = 0.6
+        /// How much street is across the screen while riding, in metres.
+        /// Half a kilometre is the best part of a minute's riding ahead of
+        /// the dot whichever way the street runs, so the next turn is on
+        /// the screen by the time it is said, and the streets still have
+        /// their names. It is also about as close as the bike paths' sum
+        /// allows: one of their pictures is some 300 m of Tallinn at about
+        /// this zoom, a new row a minute at 17 km/h, and much closer the
+        /// map asks for the next size down, four to each of these
+        /// (`BikePaths`). The owner's to change, with that in mind.
+        static let street: CLLocationDistance = 500
+        /// How long a glide to the riding view may take, in seconds, before
+        /// the map is put there anyway (`land`).
+        static let glideAtMost: TimeInterval = 2.5
 
         init(_ canvas: MapCanvas) { self.canvas = canvas }
 
@@ -756,16 +831,24 @@ private struct MapCanvas: UIViewRepresentable {
             let nowLooking = goal?.way == .looking
             defer {
                 follow = canvas.follow
+                near = canvas.near
+                opened = canvas.opened
                 goalID = goal?.spot.id
                 looking = nowLooking
             }
+            if !canvas.near { owed = false }
             // The first time the map has no size yet, and a frame set now
             // is a frame of nothing: `SizedMap` aims it when it has one.
             guard let was = follow else { return }
-            // Choosing somewhere to go stops the following and moves
-            // nothing; letting it go, or starting to ride, takes the
-            // camera back.
-            if was != canvas.follow {
+            if canvas.near, !near || owed || opened != canvas.opened {
+                // Setting off glides to the riding view, as does the
+                // phone's first word of where it is, where setting off
+                // came before it. The phone opened mid-ride is put there
+                // at once: nobody was looking at where the map had been.
+                aim(map, animated: opened == canvas.opened)
+            } else if was != canvas.follow {
+                // Choosing somewhere to go stops the following and moves
+                // nothing; letting it go takes the camera back.
                 if canvas.follow || goal == nil {
                     aim(map, animated: true)
                 } else if map.userTrackingMode != .none {
@@ -786,7 +869,9 @@ private struct MapCanvas: UIViewRepresentable {
         }
 
         func aim(_ map: MKMapView, animated: Bool) {
-            if canvas.follow {
+            if canvas.near {
+                close(map, animated: animated)
+            } else if canvas.follow {
                 map.setUserTrackingMode(.follow, animated: animated)
             } else if canvas.whole {
                 // Everything drawn: the line, the way, the destination.
@@ -797,6 +882,88 @@ private struct MapCanvas: UIViewRepresentable {
             } else if let goal = canvas.goal {
                 settle(goal, map, animated: animated)
             }
+        }
+
+        /// The riding view: the rider in the middle, `street` metres of
+        /// street across the screen, and the map following from there.
+        ///
+        /// The map is moved first and told to follow after, in that order,
+        /// because following alone keeps the zoom it finds and moving the
+        /// map by hand stops it following. The zoom is set as a share of
+        /// what is across the screen now — the camera twice as near shows
+        /// half as much — which leaves the map turned and tilted as the
+        /// rider had it, and needs nothing known about the camera's lens.
+        ///
+        /// A glide is the map's own, and it does not say when it is over
+        /// in any way that can be counted on: the map says its region has
+        /// changed for a rotated screen and a card that grew as well. So
+        /// `land` is asked each time it does, lands only where the camera
+        /// has arrived, and after `glideAtMost` lands whatever the camera
+        /// is doing. Landing is this again with no glide, so the map ends
+        /// in the riding view however the glide went.
+        ///
+        /// Written on 2026-11-28 from a session with no phone and no
+        /// simulator, so the first build with this is the first time the
+        /// glide was seen.
+        private func close(_ map: MKMapView, animated: Bool) {
+            guard let at = canvas.here ?? map.userLocation.location?.coordinate,
+                  let camera = map.camera.copy() as? MKMapCamera else {
+                // Nowhere to be close to yet. Following takes the map to
+                // the first fix by itself, and the zoom is owed.
+                owed = true
+                map.setUserTrackingMode(.follow, animated: animated)
+                return
+            }
+            owed = false
+            let row = map.bounds.midY
+            let left = MKMapPoint(map.convert(CGPoint(x: map.bounds.minX, y: row), toCoordinateFrom: map))
+            let right = MKMapPoint(map.convert(CGPoint(x: map.bounds.maxX, y: row), toCoordinateFrom: map))
+            let across = left.distance(to: right)
+            camera.centerCoordinate = at
+            if across.isFinite, across > 0 { camera.centerCoordinateDistance *= Self.street / across }
+
+            guard animated else {
+                glide = nil
+                map.setCamera(camera, animated: false)
+                map.setUserTrackingMode(.follow, animated: false)
+                return
+            }
+            // Not following on the way there: the next fix would pull the
+            // map to the rider at the zoom it had got to.
+            if map.userTrackingMode != .none { map.setUserTrackingMode(.none, animated: false) }
+            glides += 1
+            let turn = glides
+            glide = (turn, camera)
+            map.setCamera(camera, animated: true)
+            let wait = Self.glideAtMost
+            Task { [weak self, weak map] in
+                try? await Task.sleep(for: .seconds(wait))
+                guard let self, let map, self.glide?.turn == turn else { return }
+                self.land(map, late: true)
+            }
+        }
+
+        /// The end of a glide to the riding view: the map is put exactly
+        /// there, on where the rider is by now, and follows — once the
+        /// camera has arrived, or `late`, when it has had `glideAtMost`.
+        /// Unless the ride was paused or finished on the way, which has
+        /// aimed the map at something else.
+        private func land(_ map: MKMapView, late: Bool) {
+            guard let glide else { return }
+            if !late {
+                // Within a twentieth of the zoom and a twentieth of the
+                // screen of where it was going.
+                let now = map.camera
+                let off = MKMapPoint(now.centerCoordinate).distance(to: MKMapPoint(glide.to.centerCoordinate))
+                let zoom = now.centerCoordinateDistance / glide.to.centerCoordinateDistance
+                guard off < Self.street / 20, abs(zoom - 1) < 0.05 else { return }
+            }
+            self.glide = nil
+            if canvas.near { close(map, animated: false) }
+        }
+
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            land(mapView, late: false)
         }
 
         /// Whether a point is on the screen.
