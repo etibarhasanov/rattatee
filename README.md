@@ -148,6 +148,11 @@ Three tabs.
   the spot the first time — or, signed in, sign out and delete the
   account, whose rides add up on My rides. **Language**: the phone's, or
   English, Eesti or Русский for this app alone, switched at once. Under
+  **Ways by bike**, what a suggested way keeps off: **Avoid main-road
+  shoulders**, on, which is the website's quiet way; **Avoid
+  cobblestones** and **Avoid stairs**, off; and **Back to the usual ways**
+  once any is changed. Kept on the phone and sent with every way asked
+  (`Core/WayRules.swift`). Under
   **Look**, the colour, one of the website's four (Red, Green, Blue, Plum),
   and the background: **Like the phone**, which is where a new install
   starts, **Light** or **Dark**. Then Privacy, and under it which build
@@ -249,7 +254,11 @@ way as a row under the address, the way Google's map lists a journey: how
 long first, in the largest figures on the card after the name, and then how
 far — *18 min · 3.6 km*, and *Ridden* after it on the way riders have
 ridden. Where there is more than one way the buttons are under the row, and
-the row is the one chosen (`WayRow` in `Views/RecordTab.swift`). While
+the row is the one chosen (`WayRow` in `Views/RecordTab.swift`). A rider
+who has changed Ways by bike under Account reads a line under the row: that
+the way is by their settings, or, where the website could not keep them — a
+new way mid-ride, a ride between cities — that this is the usual way.
+Leaving Account with a switch changed asks the way on the card again, once. While
 riding, the way's line stays under the line actually ridden and the card
 says how much of the way is left.
 

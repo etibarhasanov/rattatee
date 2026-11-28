@@ -143,6 +143,42 @@
     "et": "Taastamist pole — lase telefonil parool meelde jätta.",
     "ru": "Восстановления нет — пусть телефон запомнит пароль."
   },
+  "avoidCobbles": {
+    "en": "Avoid cobblestones",
+    "et": "Väldi munakivi",
+    "ru": "Избегать брусчатки",
+    "az": "Daş döşəmədən qaç"
+  },
+  "avoidCobblesNote": {
+    "en": "The Old Town and other sett streets",
+    "et": "Vanalinn ja teised kivisillutisega tänavad",
+    "ru": "Старый город и другие мощёные улицы",
+    "az": "Köhnə şəhər və digər daş döşənmiş küçələr"
+  },
+  "avoidMainroads": {
+    "en": "Avoid main-road shoulders",
+    "et": "Väldi suurte teede äärt",
+    "ru": "Избегать обочин больших дорог",
+    "az": "Böyük yolların kənarından qaç"
+  },
+  "avoidMainroadsNote": {
+    "en": "The quiet way, even when it's a little longer",
+    "et": "Vaikne tee, ka siis, kui see on veidi pikem",
+    "ru": "Тихий путь, даже если он немного длиннее",
+    "az": "Bir az uzun olsa da, sakit yol"
+  },
+  "avoidStairs": {
+    "en": "Avoid stairs",
+    "et": "Väldi treppe",
+    "ru": "Избегать лестниц",
+    "az": "Pilləkənlərdən qaç"
+  },
+  "avoidStairsNote": {
+    "en": "Never carry the bike up or down a flight",
+    "et": "Ratast ei pea kunagi trepist üles ega alla kandma",
+    "ru": "Никогда не нести велосипед по лестнице",
+    "az": "Velosipedi heç vaxt pilləkənlə daşımamaq"
+  },
   "badgeNotKept": {
     "az": "Saxlanmadı · {why}",
     "en": "Not kept · {why}",
@@ -1420,6 +1456,36 @@
     "en": "Off",
     "et": "Väljas",
     "ru": "Выкл."
+  },
+  "waysFoot": {
+    "en": "Off the main roads' shoulders and quiet first, unless you say otherwise. With it off, the quickest way comes first.",
+    "et": "Vaikne tee ja suurte teede äärest eemal, kui sa teisiti ei ütle. Välja lülitatuna on esimene kiireim tee.",
+    "ru": "Тихий путь вдали от обочин больших дорог, если вы не скажете иначе. Если выключить, первым будет самый быстрый путь.",
+    "az": "Başqa cür demədikcə, sakit yol və böyük yolların kənarından uzaq. Söndürülsə, ilk ən sürətli yol gəlir."
+  },
+  "waysReset": {
+    "en": "Back to the usual ways",
+    "et": "Tagasi tavaliste teede juurde",
+    "ru": "Вернуть обычные маршруты",
+    "az": "Adi yollara qayıt"
+  },
+  "waysTitle": {
+    "en": "Ways by bike",
+    "et": "Rattateed",
+    "ru": "Маршруты на велосипеде",
+    "az": "Velosiped yolları"
+  },
+  "waysUsual": {
+    "en": "Your ways couldn't be kept for this one, so this is the usual way",
+    "et": "Sinu seadeid ei saanud siin kasutada, seega on see tavaline tee",
+    "ru": "Ваши настройки здесь не удалось учесть, поэтому это обычный маршрут",
+    "az": "Ayarlarınızı burada tətbiq etmək mümkün olmadı, ona görə bu adi yoldur"
+  },
+  "waysYours": {
+    "en": "By your ways, set under Account",
+    "et": "Sinu teede järgi, mis on seatud kontol",
+    "ru": "По вашим настройкам маршрутов в разделе «Аккаунт»",
+    "az": "Hesabda qurduğunuz yollara görə"
   },
   "whyFast": {
     "az": "çox sürətli",

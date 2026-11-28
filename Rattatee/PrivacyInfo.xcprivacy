@@ -20,7 +20,8 @@
 	     Store Connect refuses the build (ITMS-91053).
 	     UserDefaults (CA92.1, the app's own settings): the colour and the
 	     background, the language, the voice, the radio and its station,
-	     and the bike paths on the map.
+	     the bike paths on the map, and what a way by bike keeps off
+	     (Core/WayRules.swift).
 	     File timestamps (C617.1, a file inside the app's own container):
 	     Core/Venues.swift reads when its copy of the places, venues.json
 	     in Application Support, was written, to ask for a new one once it

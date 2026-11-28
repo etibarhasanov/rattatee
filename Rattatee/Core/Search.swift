@@ -127,6 +127,11 @@ struct Way: Equatable {
     /// website gave every way for a day from 2026-11-19 and then took back.
     /// Nil for a way with no name, which is every way but a ridden one.
     var style: Style?
+    /// Found under the owner's rules though the rider keeps off something
+    /// else: the website could not keep theirs — a ride between cities, a
+    /// new way mid-ride, BRouter resting, or a website from before it
+    /// learnt them. The card says so (`WayRules`).
+    var usual = false
 
     enum Style: String { case ridden, fastest, safest, quietest, shortest }
 
@@ -546,13 +551,22 @@ enum Search {
         // Asked mid-ride, the way is to set off the way the rider is going:
         // the website's `heading`, which one from before it simply ignores.
         if let heading { query["heading"] = "\(heading)" }
+        // What the rider keeps off, every time and whole (`WayRules`).
+        query["avoid"] = WayRules.avoid
         var object = try? await rows("api/v1/route", query) as? [String: Any]
         if object?["version"] == nil { object = try? await rows("api/route", query) as? [String: Any] }
         guard let object, let first = way(object) else { return [] }
         // An answer from before the website offered others has no such
         // field, and is the one way.
-        return [first] + (object["others"] as? [[String: Any]] ?? []).compactMap { way($0) }
+        var ways = [first] + (object["others"] as? [[String: Any]] ?? []).compactMap { way($0) }
             + (object["trains"] as? [[String: Any]] ?? []).compactMap { train($0) }
+        // A rider off the defaults whose rules the website did not keep —
+        // or a website from before it answered `prefer` at all — is told.
+        let kept = (object["prefer"] as? [String: Any])?["kept"] as? Bool ?? false
+        if !kept && !WayRules.onDefaults {
+            for i in ways.indices { ways[i].usual = true }
+        }
+        return ways
     }
 
     /// One of the website's `trains` as a way: its legs end to end as the

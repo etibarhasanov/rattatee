@@ -65,6 +65,12 @@ designed with its frequency in mind before it is written:
    time held only after a miss, and a slow train whose points were kept as
    riding asked every 150 m it went. A new rule that asks more often says
    how often, in requests per ridden hour.
+7. **A setting is sent, not asked.** Ways by bike under Account
+   (`Core/WayRules.swift`) adds `avoid` to the way requests the app already
+   makes, and asks the way on the card again once when Account is left with
+   a switch changed — one request a visit, not one a switch. A rider off the
+   defaults is a different address, so their first ask of a trip is not
+   answered from the website's cache.
 
 **A query run by hand is priced too.** The Cloudflare tool a session holds
 reaches the site's production database from here as well, so
