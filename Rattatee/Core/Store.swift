@@ -535,6 +535,7 @@ final class Store {
             endPicking(&goal)
             self.goal = goal
             guide.rerouting()
+            guide.rerouted()
             return
         }
 
@@ -866,6 +867,16 @@ final class Store {
             self.goal = goal
             return
         }
+        // Asked as a train or a bus pulled out, in the hundred metres before
+        // it was fast enough to be known for one (`moving`), and answered
+        // on board: a way by bike from there is nobody's. The old way
+        // waits, as it does for the rest of the journey, and riding again
+        // a new one is asked from where the rider got off.
+        guard !carried else {
+            goal.lost = nil
+            self.goal = goal
+            return
+        }
         guard !ways.isEmpty else {
             let first = goal.lost?.failed == nil
             goal.lost?.finding = false
@@ -881,6 +892,7 @@ final class Store {
         // rider has gone on while the website answered.
         if ways.count > 1 { goal.picking = current?.metres ?? 0 }
         self.goal = goal
+        guide.rerouted()
     }
 
     /// Save: on disk as waiting first, then sent.
