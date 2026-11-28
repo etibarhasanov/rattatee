@@ -51,12 +51,14 @@ designed with its frequency in mind before it is written:
 5. **Keep what does not change.** The places roll is kept a week in
    `venues.json`, and a failed fetch of it waits `Store.retryWait` like
    everything else.
-6. **Rerouting is bounded by distance, by thirty seconds of riding off the
-   way, and by time.** Riding, a new way is asked for 150 m off the old one
-   or thirty seconds ridden off it — `lostSeconds` — and never sooner than
+6. **Rerouting is asked when the rider has plainly left the way, and is
+   bounded by time.** Riding, a new way is asked for at once from a rider
+   riding away from the old one — `leaving` — or 150 m off it, and after
+   twenty seconds ridden beside it — `lostSeconds` — and never sooner than
    thirty seconds after the last was asked, answered or not —
-   `rerouteEvery`, both in `Core/Store.swift`. 120 requests a ridden hour at
-   the very worst, from a rider who never rides the way they are given;
+   `rerouteEvery`, all in `Core/Store.swift`. 120 requests a ridden hour at
+   the very worst, from a rider who never rides the way they are given,
+   and one for each time an ordinary rider leaves the way;
    WHAT IT ASKS, IN REQUESTS A RIDDEN HOUR there is the sum. On a train or
    in a car — the phone measuring itself past 40 km/h, `carriedSpeed` —
    nothing is asked, and riding again one new way is. Until 2026-11-24 the

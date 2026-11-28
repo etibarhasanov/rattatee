@@ -360,10 +360,10 @@ the phone remembers: a speaker and *Voice*, or a struck-through speaker and
 before, since a ride with nowhere to go hears nothing from it but the
 greeting at Start; until 2026-11-22 it was a small speaker at the end of the
 turn row, where it was easy to miss. The voice is the owner's,
-recorded: fifteen phrases in each language, listed in `docs/voice.md`,
+recorded: sixteen phrases in each language, listed in `docs/voice.md`,
 which is why it says no street names and no distance but the one.
-Azerbaijani, English and Estonian are recorded, all fifteen phrases of
-each; Russian is said by Dmitri, an open voice made on a computer, at the
+Azerbaijani, English and Estonian are recorded, fifteen phrases of each,
+and the sixteenth, "Rerouting", is still to say; Russian is said by Dmitri, an open voice made on a computer, at the
 owner's word, for want of a Russian speaker. A roundabout is in the row and
 is not said: a bike is mostly on the path beside one. A tunnel is said
 at its entrance, "Enter the tunnel", and with the turn before it where it
@@ -421,33 +421,56 @@ is joined again, and after three tries the row says **No signal** and keeps
 trying every half minute; a tap tries at once (`Core/Radio.swift`,
 `Views/RadioRow.swift`).
 
-**Off the way, a new one.** It says first, and only then recalculates, at
-the owner's word. More than sixty metres from the way for two points in a
-row, the row says "You're off the way · 80 m from it" in place of the next
-turn, and the voice says it once; riding the way backwards for forty
-metres, it says "Going the wrong way". A few dozen metres off is often on
-purpose — a shop, a shortcut, a closed path — so nothing more happens yet,
-and back on the way the turns come back. Once the rider is plainly going
-wrong — 150 m from the way, 150 m ridden backwards along it, or thirty
-seconds or 250 m ridden since it was said — the app asks the website for a
-new way from where they are, by itself and with no button, since the phone
-is in a pocket. The thirty seconds are the owner's, from 2026-11-25:
-somebody riding somewhere else for longer than that is not at a shop, it
-is ongoing, so just find the new way and go. They are seconds of riding —
-standing at the shop, or at a light a street over, is not counted, and a
-rider who stops off the way and comes back keeps the way they had. Until
-then it took the 250 m alone, most of a minute a street away from a way
-the app had already said was not being ridden (`Store.lostSeconds`). The
-new way takes the old one's place and its first turn is said
-as any way's is. With no signal the row says "No new way yet" and it asks
-again thirty seconds later — and never sooner than thirty seconds after it
-last asked, answered or not, which is a hundred and twenty requests a
-ridden hour at the very worst (`Store.rerouteEvery`). The question carries
+**Off the way, a new one.** What the rider is told is what they can do
+something about, and a new way is asked as soon as they are plainly not on
+the old one. Until 2026-11-28 it said first and recalculated later: two
+points more than sixty metres from the way and the voice said "You're off
+the way", and the new way came thirty seconds of riding after that, with no
+word. Past a missed turn that was most of a minute with a warning and
+nothing to follow, and the owner's words for it were that it is said so
+early, that somebody being rerouted needs to be told so, and that a
+parallel street should still be fine.
+
+So the last few points say what the rider is doing. **Riding away** —
+thirty-five metres from the way or more, and further from it with nearly
+every metre ridden, two points running — is a turn missed or one taken on
+purpose, and the new way is asked at once: fifty or sixty metres past the
+corner, ten seconds or so. **Beside the way** — more than sixty metres
+from it and not getting further, the next street over or a path across a
+park — nothing is said, the row says "You're off the way · 80 m from it",
+and after twenty seconds of riding there the new way is asked, so the
+turns are for the street the rider is on; 150 m from the way it is asked
+at once. They are seconds of riding: standing at a shop or at a light a
+street over is not counted, and a rider who stops off the way and comes
+back keeps the way they had. **Backwards** along the way for forty metres,
+the voice says "Going the wrong way", since turning round is the rider's
+to do; ridden on to eighty, a new way the way they are going. And a rider
+off the way they were given but **on another** the website answered — the
+others on the card before the ride — is simply on that one, with nothing
+asked.
+
+Each time, the voice says "Rerouting" as the new way is asked for or
+taken, once, and then the new way's first turn as any way's is. "You're
+off the way" is kept for the one time it is all there is to say: a new way
+was asked and none came back. Then the row says "No new way yet" and it
+asks again thirty seconds later, quietly — and never sooner than thirty
+seconds after it last asked, answered or not, which is a hundred and
+twenty requests a ridden hour at the very worst, as it was
+(`Store.rerouteEvery`). What it costs is one request for each time a rider
+leaves the way, where one who was back within half a minute used to ask
+nothing. Riding on past the place itself, within 150 m of it, is arriving
+and asks nothing at once. The question carries
 which way the rider is going — `heading`, worked out from the last thirty
 metres of the ride — and the website answers a way that sets off that way,
 so somebody who rode on past "Going the wrong way" is taken on from where
 they are headed and not told to turn around a second time (`Store.follow`,
-`Store.reroute`).
+`Store.leaving`, `Store.reroute`).
+
+**Still on the way.** On a long street with no corner the voice had nothing
+to say, and a rider with the phone in a pocket could not tell that from an
+app that had stopped. After two minutes of saying nothing, on the way and
+with the next corner 300 m off or more, it says "Go straight" — the
+recording there already is (`Guide.assure`).
 
 **On a train, the way waits.** A way by bike cannot be followed from a
 train, a bus or a car, and until 2026-11-25 the app could not tell one from
@@ -834,7 +857,7 @@ Rattatee/
             Theme.swift         the website's colours
   Seed/     strings.json        every string, in en, et, ru and az
             stations.json       the radio's stations
-  Voice/    <lang>-<clip>.m4a   the turns and greetings, fifteen in each language
+  Voice/    <lang>-<clip>.m4a   the turns and greetings, fifteen in each language and a sixteenth to record
   *.lproj/  InfoPlist.strings   the location and motion questions, in each language
   PrivacyInfo.xcprivacy         the privacy manifest
 Config/     Info.plist          the two background modes and the languages

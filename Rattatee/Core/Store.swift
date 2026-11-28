@@ -321,18 +321,22 @@ final class Store {
     }
 
     /// Make one of the ways on offer the way: followed from wherever the
-    /// rider is on it, and its turns said from the start.
-    private func take(_ index: Int, in goal: inout Goal) {
+    /// rider is on it, and its turns said from the start. Whatever is being
+    /// said is cut off, but where `cut` is false: "Rerouting", said a
+    /// second before the new way it is about arrives (`reroute`).
+    private func take(_ index: Int, in goal: inout Goal, cut: Bool = true) {
         goal.chosen = index
         goal.way = .found(goal.ways[index])
         goal.lost = nil
         goal.along = 0
         goal.back = 0
         goal.astray = 0
+        goal.trail = []
+        goal.leaving = 0
         goal.adrift = 0
         goal.railAlong = nil
         goal.atStation = false
-        guide.forget()
+        guide.forget(cut: cut)
     }
 
     private func endPicking(_ goal: inout Goal) {
@@ -343,42 +347,83 @@ final class Store {
 
     // MARK: Off the way
 
-    /// Points in a row further than `Way.astray` from the line before it is
-    /// said: one is the phone's fix wandering, two is the rider.
-    static let astrayPoints = 2
-    /// Ridden backwards along the way this far, and it is said.
-    static let backSoon: Double = 40
-    /// Really going wrong, and a new way is asked for: this far from the
-    /// way, this far ridden backwards along it, or this far ridden at all
-    /// since it was said and the rider still not back.
-    static let farOff: Double = 150
-    static let farBack: Double = 150
-    static let lostFor: Double = 250
-    /// Or this long ridden since it was said, in seconds, and the rider
-    /// still not back — `Lost.seconds`, which leaves out a leg spent
-    /// standing. The owner's word on 2026-11-25: somebody riding somewhere
-    /// else for more than thirty seconds is not at a shop and not cutting a
-    /// corner, it is ongoing, so just find the new way and go. Until then a
-    /// rider who stayed between `Way.astray` and `farOff` of the way was
-    /// told they were off it and then left with the old way for 250 m —
-    /// most of a minute at a bike's pace, and nearer a minute and a half on
-    /// a path. At thirty kilometres an hour and faster `lostFor` still
-    /// comes first.
+    /// OFF THE WAY, AND WHEN A NEW ONE IS ASKED
+    ///
+    /// Until 2026-11-28 a rider two points further than `Way.astray` from
+    /// the way was told "You're off the way", and then nothing: the new way
+    /// was asked thirty seconds of riding later, or 150 m from the way, and
+    /// arrived unannounced. Past a missed turn at 18 km/h that was the
+    /// warning 70 m on and the new way 150 to 220 m on, most of a minute
+    /// with nothing to follow. The owner's words: it is said so early, and
+    /// if they are being rerouted they need to be told that; and a parallel
+    /// street should still be fine.
+    ///
+    /// So what the rider is doing is read from the last few points, and
+    /// not from a clock alone:
+    ///
+    /// - RIDING AWAY (`leaving`). Further from the way with nearly every
+    ///   metre ridden: a turn missed, or one taken that the way does not
+    ///   take. A new way is asked at once — two such points, 50 to 60 m
+    ///   past the corner and ten seconds or so, where it was 150 to 220 m.
+    /// - BESIDE IT. Further than `Way.astray` and not getting further: the
+    ///   next street over, a path across a park. Nothing is said. A new
+    ///   way is asked after `lostSeconds` of riding there, so the turns are
+    ///   for the street the rider is on, or at once `farOff` from the way.
+    /// - BACKWARDS along it. "Going the wrong way" at `backSoon`, as ever,
+    ///   since turning round is the rider's to do; ridden on to `farBack`,
+    ///   a new way the way they are going.
+    /// - ON ANOTHER of the ways the website answered (`another`): that one
+    ///   is the way, and nothing is asked.
+    ///
+    /// Each of them says "Rerouting" as the way changes or is asked for
+    /// (`Guide.rerouting`), once for each time the rider leaves a way.
+    /// "You're off the way" is said only when a new way was asked and none
+    /// came back (`reroute`).
     ///
     /// WHAT IT ASKS, IN REQUESTS A RIDDEN HOUR
     ///
     /// One request each time, the website's question with a `heading`: the
     /// router's own way, no row read for it, and two rows by key for a
-    /// rider who is signed in. By this rule it cannot be asked sooner than
-    /// thirty seconds of riding after it was said, and it is said two
-    /// points off a way that set off the way the rider was going, so under
-    /// 120 a ridden hour from somebody who never once rides the way they
-    /// are given — nearer 70 at 18 km/h, a street over from every way,
-    /// where the 250 m it comes before made 50. That is the worst of it and
-    /// not the ride: an ordinary ride gains one request for each time its
-    /// rider left the way for longer than half a minute and would have been
-    /// back on it within 250 m. `farOff` and `farBack` are as they were.
-    static let lostSeconds: TimeInterval = 30
+    /// rider who is signed in. Never sooner than `rerouteEvery` after the
+    /// last, whichever rule asks, so 120 a ridden hour at the very worst,
+    /// from somebody who never once rides the way they are given — the
+    /// ceiling it had. What moves is the ordinary ride: it asks once for
+    /// each time its rider leaves the way, where a rider back within
+    /// thirty seconds and never 150 m off used to ask nothing. A corner
+    /// cut or a shop within `leavingFrom` of the way still asks nothing,
+    /// and neither does standing anywhere.
+
+    /// Points in a row further than `Way.astray` from the line, or riding
+    /// away from it, before it counts: one is the phone's fix wandering,
+    /// two is the rider.
+    static let astrayPoints = 2
+    /// Riding away: this far from the way at the least, and further from
+    /// it by `leavingShare` of what was ridden over the last `leavingOver`
+    /// metres, each point further than the one before. Straight on past a
+    /// corner that is every metre; down the other arm of a fork at 45
+    /// degrees, seven in ten. A street beside the way is none, and a fix
+    /// wandering sideways is one point and not two: tried on made-up rides
+    /// of 3 km whose fixes wander 8 m either side of a path 15 m from the
+    /// line, it was taken for riding away on one in five hundred.
+    static let leavingFrom: Double = 35
+    static let leavingOver: Double = 35
+    static let leavingShare = 0.6
+    /// Ridden backwards along the way this far, and it is said.
+    static let backSoon: Double = 40
+    /// Really going wrong, and a new way is asked for at once: this far
+    /// from the way, or this far ridden backwards along it. Backwards was
+    /// 150 m until 2026-11-28 — half a minute after being told, with the
+    /// old way still on the screen.
+    static let farOff: Double = 150
+    static let farBack: Double = 80
+    /// Or this long ridden beside the way, in seconds, and the rider still
+    /// not back on it — `Lost.seconds`, which leaves out a leg spent
+    /// standing. Thirty until 2026-11-28, and before 2026-11-25 250 m
+    /// ridden: the owner's word then was that somebody riding somewhere
+    /// else for half a minute is not at a shop and not cutting a corner,
+    /// so just find the new way and go. Twenty now, since nothing is said
+    /// in the meantime and the turns on the screen are another street's.
+    static let lostSeconds: TimeInterval = 20
     /// Not asked again sooner than this after it was last asked, whatever
     /// came back, so a tunnel or a dead signal is not a request every
     /// point — and neither is a bus or a slow train whose points are kept
@@ -420,9 +465,9 @@ final class Store {
 
     /// One kept point of a ride with somewhere to go: on the way, the turns
     /// are said as before; off it or going backwards along it, the row says
-    /// so, once, and a new way is asked for when the rider is plainly not
-    /// coming back to it. Just after a new way with others, `pick` has the
-    /// point first.
+    /// so, and a new way is asked for when the rider is plainly not coming
+    /// back to it — OFF THE WAY, AND WHEN A NEW ONE IS ASKED, above. Just
+    /// after a new way with others, `pick` has the point first.
     private func follow(_ point: Point, after before: Point?, ridden: Double) {
         guard var goal = self.goal, goal.lost?.finding != true else { return }
         // A point kept knows better than the fixes that were not (`note`),
@@ -448,9 +493,18 @@ final class Store {
             goal.along = spot.along
         }
         goal.astray = off ? goal.astray + 1 : 0
-        // Once it has been said, one point off is enough to keep saying it.
-        let surelyOff = off && (goal.astray >= Self.astrayPoints || goal.lost != nil)
-        let back = !off && goal.back >= Self.backSoon
+        // The last `leavingOver` metres and a point to spare, which is all
+        // `leaving` reads.
+        goal.trail.append(Trace(ridden: ridden, off: spot.off))
+        goal.trail.removeAll { ridden - $0.ridden > Self.leavingOver * 2 }
+        goal.leaving = Self.leaving(goal.trail) ? goal.leaving + 1 : 0
+        // Riding on past the place itself is arriving — the rack round the
+        // corner, the door in the yard — and not a turn missed.
+        let there = Geo.metres(point.coordinate, goal.spot.coordinate) <= Self.farOff
+        let away = !there && goal.leaving >= Self.astrayPoints
+        // Once the row says so, one point off is enough to keep saying it.
+        let surelyOff = away || (off && (goal.astray >= Self.astrayPoints || goal.lost != nil))
+        let back = !surelyOff && !off && goal.back >= Self.backSoon
 
         if !surelyOff && !back {
             // On the way, or not yet surely off it.
@@ -461,27 +515,45 @@ final class Store {
             return
         }
 
-        let kind: Lost.Kind = off ? .off : .back
-        // How long it has gone on since it was said, counted in riding: the
-        // leg to this point, unless it was spent standing. Nothing to add
-        // to at the point it is first said.
+        let kind: Lost.Kind = back ? .back : .off
+        // How long it has gone on, counted in riding: the leg to this
+        // point, unless it was spent standing. Nothing to add to at the
+        // point it begins.
         if let before, !Timeline.still(before, point) { goal.lost?.seconds += point.t - before.t }
         if goal.lost == nil || goal.lost?.kind != kind {
-            goal.lost = Lost(kind: kind, since: goal.lost?.since ?? ridden, seconds: goal.lost?.seconds ?? 0,
-                             metres: spot.off, failed: goal.lost?.failed)
-            guide.warn(kind)
+            goal.lost = Lost(kind: kind, seconds: goal.lost?.seconds ?? 0, metres: spot.off, failed: goal.lost?.failed)
+            // Turning round is the rider's to do, so that is said now. Off
+            // the way nothing is, until a new way is asked for.
+            if kind == .back { guide.warn(.back) }
         }
         goal.lost?.metres = spot.off
 
+        // Off this way and on another the phone already has: that one is
+        // the way, with nothing asked.
+        if kind == .off, let other = another(than: spot.off, at: point, after: before, in: goal) {
+            take(other, in: &goal)
+            endPicking(&goal)
+            self.goal = goal
+            guide.rerouting()
+            return
+        }
+
         if let lost = goal.lost, !demo {
-            let wrong = off ? spot.off >= Self.farOff : goal.back >= Self.farBack
-            let long = ridden - lost.since >= Self.lostFor || lost.seconds >= Self.lostSeconds
+            let wrong: Bool
+            switch kind {
+            case .off: wrong = away || spot.off >= Self.farOff || lost.seconds >= Self.lostSeconds
+            case .back: wrong = goal.back >= Self.farBack
+            }
             let waited = goal.asked.map { Date().timeIntervalSince($0) >= Self.rerouteEvery } ?? true
-            if (wrong || long) && waited {
+            if wrong && waited {
                 // Marked before the question goes, so the points that arrive
                 // while it is out do not ask it again.
                 goal.lost?.finding = true
                 goal.asked = Date()
+                // Said once for each time the rider leaves a way: asked
+                // again after no answer, in a tunnel or with no signal, it
+                // is asked quietly.
+                if lost.failed == nil { guide.rerouting() }
                 let here = point.coordinate
                 // Just off a train, the way it was going says nothing.
                 let heading = goal.alighted ? nil : Geo.heading(current?.points ?? [])
@@ -490,6 +562,34 @@ final class Store {
             }
         }
         self.goal = goal
+    }
+
+    /// Whether the rider at the end of `trail` is riding away from the way:
+    /// `leavingFrom` from it at the least, further from it at every point
+    /// of the last `leavingOver` metres ridden, and by `leavingShare` of
+    /// those metres in all. Not yet, on a way followed for less than that.
+    static func leaving(_ trail: [Trace]) -> Bool {
+        guard let now = trail.last, now.off >= leavingFrom,
+              let from = trail.lastIndex(where: { now.ridden - $0.ridden >= leavingOver }) else { return false }
+        let stretch = trail[from...]
+        guard zip(stretch, stretch.dropFirst()).allSatisfy({ $0.off < $1.off }) else { return false }
+        return now.off - trail[from].off >= leavingShare * (now.ridden - trail[from].ridden)
+    }
+
+    /// Another of the ways the website answered that the rider is on, off
+    /// the one they were given: within `Way.astray` of it at this point
+    /// and the one before, and nearer it than the way they left, `off`
+    /// from here. The ways before a ride are a choice on the card, and a
+    /// rider who rides one of the others has made it; `pick` is the same
+    /// thing just after a new way, while the others are still drawn. Never
+    /// a way by train, which nobody takes by riding near a station.
+    private func another(than off: Double, at point: Point, after before: Point?, in goal: Goal) -> Int? {
+        guard let before else { return nil }
+        return goal.ways.indices.first { i in
+            guard i != goal.chosen, goal.ways[i].train == nil else { return false }
+            let here = goal.ways[i].place(of: point.coordinate).off
+            return here <= Way.astray && here < off && goal.ways[i].place(of: before.coordinate).off <= Way.astray
+        }
     }
 
     // MARK: Standing, not going
@@ -576,6 +676,8 @@ final class Store {
             // the train, and whatever comes next starts from nothing.
             if goal.lost?.finding != true { goal.lost = nil }
             goal.astray = 0
+            goal.trail = []
+            goal.leaving = 0
             goal.adrift = 0
             goal.back = 0
             goal.alighted = true
@@ -666,6 +768,8 @@ final class Store {
         goal.atStation = true
         goal.lost = nil
         goal.astray = 0
+        goal.trail = []
+        goal.leaving = 0
         goal.back = 0
         self.goal = goal
         guide.station(on: way)
@@ -692,8 +796,7 @@ final class Store {
         goal.adrift += 1
         if goal.adrift >= Self.astrayPoints {
             if goal.lost?.kind != .off {
-                goal.lost = Lost(kind: .off, since: goal.lost?.since ?? (current?.metres ?? 0), metres: off,
-                                 failed: goal.lost?.failed)
+                goal.lost = Lost(kind: .off, metres: off, failed: goal.lost?.failed)
             }
             goal.lost?.metres = off
         }
@@ -739,8 +842,11 @@ final class Store {
     /// "Going the wrong way" means it, and a new way that began "Turn
     /// around" would only say it again. Just off a train (`Goal.alighted`)
     /// nobody is going any way yet, and it is asked with no heading. It takes the place
-    /// of the old one, turns and all, and the voice starts over on it; with
-    /// no answer, the old one stays and it is asked again later.
+    /// of the old one, turns and all, and the voice starts over on it —
+    /// after "Rerouting", said as it was asked and left to finish. With no
+    /// answer the old one stays, it is asked again later, and the first
+    /// time the rider is told the one thing left to tell: "You're off the
+    /// way".
     ///
     /// Where the website answers more than one — up to five — the first
     /// is the way and the others are drawn faint beside it with a button
@@ -761,13 +867,15 @@ final class Store {
             return
         }
         guard !ways.isEmpty else {
+            let first = goal.lost?.failed == nil
             goal.lost?.finding = false
             goal.lost?.failed = Date()
             self.goal = goal
+            if first, goal.lost?.kind == .off { guide.warn(.off) }
             return
         }
         goal.ways = ways
-        take(0, in: &goal)
+        take(0, in: &goal, cut: false)
         endPicking(&goal)
         // Measured from where the ride is now, not where it was asked: the
         // rider has gone on while the website answered.

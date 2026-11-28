@@ -73,10 +73,15 @@ final class Guide {
     /// or so of a train, where a corner's two hundred metres would be ten
     /// seconds, with the bike still to be lifted off its hook.
     static let alightBefore: Double = 600
+    /// Nothing said for this long, on the way, and the rider is told they
+    /// are still on it (`assure`) — but only where the next corner is
+    /// `clear` or further, so it is not said into "In 200 metres".
+    static let quiet: TimeInterval = 120
+    static let clear: Double = 300
 
     /// One recording. The raw value is the file's name after the language.
     enum Clip: String, CaseIterable {
-        case soon, left, right, straight, around, arrive, tunnel, off
+        case soon, left, right, straight, around, arrive, tunnel, off, rerouting
         case morning, afternoon, evening, late
         case keepLeft = "keep-left"
         case keepRight = "keep-right"
@@ -86,6 +91,9 @@ final class Guide {
     /// What has been said on this way, so each corner is said twice and no
     /// more however many points arrive near it.
     @ObservationIgnored private var said = Set<String>()
+    /// When anything was last said, or the way last changed: what `assure`
+    /// counts the silence from.
+    @ObservationIgnored private var spoke = Date()
     @ObservationIgnored private var player: AVQueuePlayer?
     @ObservationIgnored private var ending: NSObjectProtocol?
     @ObservationIgnored private let talker = AVSpeechSynthesizer()
@@ -113,10 +121,13 @@ final class Guide {
         }
     }
 
-    /// A new way, or none: nothing has been said on it.
-    func forget() {
+    /// A new way, or none: nothing has been said on it. What is being said
+    /// is cut off, but where `cut` is false — "Rerouting", which is about
+    /// the way that has just arrived.
+    func forget(cut: Bool = true) {
         said.removeAll()
-        hush()
+        spoke = Date()
+        if cut { hush() }
     }
 
     /// One point of the ride, on the way being ridden.
@@ -124,6 +135,27 @@ final class Guide {
         guard voice else { return }
         turns(here, on: way)
         board(here, on: way)
+        assure(here, on: way)
+    }
+
+    /// STILL ON THE WAY
+    ///
+    /// On a long street with no corner the app said nothing for as long as
+    /// the street went on, and a rider with the phone in a pocket could not
+    /// tell a way with no turns from an app that had stopped — the owner's
+    /// word on 2026-11-28: sometimes it is silent for a long time, maybe it
+    /// should confirm. So after `quiet` of saying nothing, on the way and
+    /// with the next corner `clear` or further off, it says "Go straight":
+    /// the recording there already is, which is true of a stretch with no
+    /// corner in it. A phrase of its own would be a new recording.
+    ///
+    /// Only from a point kept on the way, so never standing, paused, off
+    /// the way or on a train; and a rider setting off again after a stop
+    /// longer than `quiet` hears it at once, which is as good a time as any.
+    private func assure(_ here: CLLocationCoordinate2D, on way: Way) {
+        guard !talking, Date().timeIntervalSince(spoke) >= Self.quiet,
+              let next = way.next(from: here), next.metres >= Self.clear else { return }
+        say([.straight], L.t("turnStraight"))
     }
 
     /// The train of a way by train, said on the way to its station: which
@@ -201,9 +233,20 @@ final class Guide {
         speak(L.t("trainGetOff", ["to": train.to]))
     }
 
-    /// The rider has left the way: said once when the Store first sees it,
-    /// and not again until they have been back on a way. A new way is not
-    /// announced — its first turn is, as any way's is.
+    /// A new way is being asked for, or another of the ways on the phone
+    /// has just become the way: "Rerouting", said by the Store once for
+    /// each time the rider leaves a way. The owner's word on 2026-11-28 —
+    /// somebody being rerouted needs to be told so — where until then the
+    /// new way arrived unannounced and its first turn was the first they
+    /// heard of it.
+    func rerouting() {
+        guard voice else { return }
+        say([.rerouting], L.t("lostRerouting"))
+    }
+
+    /// The rider has turned round along the way, said once when the Store
+    /// first sees it; or they are off it and no new way came back, said
+    /// once and not again until they have been back on a way.
     func warn(_ kind: Lost.Kind) {
         guard voice else { return }
         switch kind {
@@ -250,6 +293,7 @@ final class Guide {
     /// The recordings one after another, or, where one of them is not in the
     /// bundle, the words in the phone's voice.
     private func say(_ clips: [Clip], _ words: String) {
+        spoke = Date()
         let files = clips.compactMap { Bundle.main.url(forResource: "\(L.lang)-\($0.rawValue)", withExtension: "m4a") }
         guard files.count == clips.count else { return speak(words) }
         hush()
@@ -279,6 +323,7 @@ final class Guide {
         guard let reader = AVSpeechSynthesisVoice(language: code) else { return }
         let line = AVSpeechUtterance(string: words)
         line.voice = reader
+        spoke = Date()
         talker.stopSpeaking(at: .immediate)
         // Beside the radio it speaks in the radio's session and the radio
         // goes under it; alone, the system looks after it as before.

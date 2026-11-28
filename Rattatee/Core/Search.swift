@@ -335,6 +335,11 @@ struct Goal: Equatable {
     var along = 0.0
     var back = 0.0
     var astray = 0
+    /// The last few points followed, each by how far the ride was and how
+    /// far from the way, and how many of them in a row were plainly going
+    /// away from it: `Store.leaving`. Started again with every new way.
+    var trail: [Trace] = []
+    var leaving = 0
     /// And how many fixes in a row the way was not followed by — too
     /// unsure, too fast, or on a train — were plainly far from it:
     /// `Store.note`.
@@ -368,21 +373,36 @@ struct Goal: Equatable {
     var alonePoints = 0
 }
 
+/// One point followed, as `Store.leaving` reads it: how far the ride was
+/// when it was kept, and how far from the way it is, both in metres.
+struct Trace: Equatable {
+    let ridden: Double
+    let off: Double
+}
+
 /// The rider has left the way to `Goal`, in one of two ways, and the row on
 /// the riding screen says which in place of the next turn.
 ///
-/// First it is only said: off by a street or turned round for a few dozen
-/// metres is often on purpose — a shop, a shortcut, a closed path. Ridden
-/// on until it is plainly not that, the app asks the website for a new way
-/// from where the rider is and setting off the way they are riding, by
-/// itself and with no button, since the phone is in a pocket. That is the
-/// owner's word: say it, then recalculate once the rider is really going
-/// wrong, in the direction they plainly want to go. And half a minute of
-/// riding somewhere else is going wrong, however near the way it is — the
-/// owner's word again, on 2026-11-25: by then it is ongoing, so just find
-/// the new way and go (`Store.lostSeconds`). Where the website has
-/// more than one new way, all of them are offered, quietly, and the one the
-/// rider rides on is the one they get: `Goal.picking`.
+/// What is said aloud is what the rider can do something about. Turned
+/// round along the way, "Going the wrong way" is said at once, since
+/// turning back is theirs to do. Off the way there is nothing to do but
+/// ride, so nothing is said until the app asks the website for a new way
+/// from where the rider is, setting off the way they are riding — by itself
+/// and with no button, since the phone is in a pocket — and then it says
+/// "Rerouting" (`Guide.rerouting`). That is the owner's word on 2026-11-28:
+/// "You're off the way" was said so early, and said of what? A rider told
+/// they are off the way and then left with the old one has been told
+/// nothing; a rider being given a new way needs to be told that. Until then
+/// it was the other way round, the warning spoken two points off the way
+/// and the new way arriving half a minute later with no word.
+///
+/// When it is asked is `Store.follow`'s to say: at once for a rider plainly
+/// riding away, and after `Store.lostSeconds` of riding for one who is only
+/// beside the way, on the next street over. Where the website has more
+/// than one new way, all of them are offered, quietly, and the one the
+/// rider rides on is the one they get: `Goal.picking`. Where it has none,
+/// "You're off the way" is what is left to say, once, and the row says it
+/// will be tried again.
 ///
 /// On a train or in a car it is the same row with how far, and no more:
 /// nothing is said, and no new way is asked until the rider is riding
@@ -390,13 +410,10 @@ struct Goal: Equatable {
 struct Lost: Equatable {
     enum Kind: Equatable { case off, back }
     var kind: Kind
-    /// How far the ride was, in metres, when it was first said.
-    let since: Double
-    /// How long the rider has ridden since it was first said, in seconds:
+    /// How long the rider has ridden since they left the way, in seconds:
     /// the time between the points kept since, but for a leg spent standing
     /// (`Timeline.still`). Ridden and not on the clock, because a stop off
-    /// the way is a shop or a door, which is what saying it first and
-    /// waiting was for, and not somebody riding somewhere else.
+    /// the way is a shop or a door, and not somebody riding somewhere else.
     var seconds = 0.0
     /// How far from the way the rider is, for "80 m from it".
     var metres: Double
