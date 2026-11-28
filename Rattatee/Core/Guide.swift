@@ -94,6 +94,9 @@ final class Guide {
     /// When anything was last said, or the way last changed: what `assure`
     /// counts the silence from.
     @ObservationIgnored private var spoke = Date()
+    /// A new way has just taken the old one's place mid-ride and the rider
+    /// has not been told what it begins with yet: `rerouted`, `found`.
+    @ObservationIgnored private var fresh = false
     @ObservationIgnored private var player: AVQueuePlayer?
     @ObservationIgnored private var ending: NSObjectProtocol?
     @ObservationIgnored private let talker = AVSpeechSynthesizer()
@@ -127,6 +130,7 @@ final class Guide {
     func forget(cut: Bool = true) {
         said.removeAll()
         spoke = Date()
+        fresh = false
         if cut { hush() }
     }
 
@@ -135,7 +139,22 @@ final class Guide {
         guard voice else { return }
         turns(here, on: way)
         board(here, on: way)
+        found(here, on: way)
         assure(here, on: way)
+    }
+
+    /// The new way after "Rerouting" has come, and this is the first point
+    /// on it: the rider is told what it begins with, so "Rerouting" is not
+    /// left hanging. A corner within `soon` is said as any corner is, by
+    /// `turns`, and that is the telling. With none that near it says "Go
+    /// straight" — true of a way that sets off the way the rider is going
+    /// and has no corner yet. Not over "Rerouting" itself: where that is
+    /// still being said, the next point tries again.
+    private func found(_ here: CLLocationCoordinate2D, on way: Way) {
+        guard fresh, !talking, let next = way.next(from: here) else { return }
+        fresh = false
+        guard next.metres > Self.soon.upperBound else { return }
+        say([.straight], L.t("turnStraight"))
     }
 
     /// STILL ON THE WAY
@@ -242,6 +261,13 @@ final class Guide {
     func rerouting() {
         guard voice else { return }
         say([.rerouting], L.t("lostRerouting"))
+    }
+
+    /// The new way is here: what it begins with is said at the first point
+    /// kept on it (`found`). Called after `forget`, which the new way's
+    /// taking is.
+    func rerouted() {
+        fresh = true
     }
 
     /// The rider has turned round along the way, said once when the Store

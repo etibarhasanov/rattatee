@@ -450,7 +450,11 @@ others on the card before the ride — is simply on that one, with nothing
 asked.
 
 Each time, the voice says "Rerouting" as the new way is asked for or
-taken, once, and then the new way's first turn as any way's is. "You're
+taken, once, and when it has come what it begins with: its first corner
+as any way's is, where that is within two hundred metres or so, and "Go
+straight" where it is not, so "Rerouting" is never the last word. A new
+way answered after a train or a bus has pulled out with the rider on it
+is not taken. "You're
 off the way" is kept for the one time it is all there is to say: a new way
 was asked and none came back. Then the row says "No new way yet" and it
 asks again thirty seconds later, quietly — and never sooner than thirty
