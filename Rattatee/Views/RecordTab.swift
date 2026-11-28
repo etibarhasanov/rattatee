@@ -189,7 +189,15 @@ struct GoalCard: View {
             // A pin whose street has not come yet has nothing to say here,
             // and no line is better than an empty one.
             if !line.isEmpty { Text(line).font(.subheadline).foregroundStyle(Theme.muted) }
-            if case .found(let way) = goal.way { WayRow(way: way).padding(.top, 12) }
+            if case .found(let way) = goal.way {
+                WayRow(way: way).padding(.top, 12)
+                // Off the defaults, a line saying whose rules the way is by.
+                if way.usual {
+                    Text(L.t("waysUsual")).font(.footnote).foregroundStyle(Theme.muted).padding(.top, 4)
+                } else if !WayRules.shared.isDefault {
+                    Text(L.t("waysYours")).font(.footnote).foregroundStyle(Theme.muted).padding(.top, 4)
+                }
+            }
             if goal.ways.count > 1 { WayChips(goal: goal) }
             // "No way found" outranks the sign-in line: it is about the ride.
             Note(text: listable && store.user == nil && goal.way != .missing ? L.t("goalListSignIn") : note)

@@ -309,6 +309,19 @@ final class Store {
         self.goal?.way = .found(first)
     }
 
+    /// The rider changed what a way by bike keeps off (`WayRules`) with a
+    /// way on the card and no ride going: the way is asked again, under the
+    /// new rules. Mid-ride the way stays as it is, and the next new way is
+    /// asked under them.
+    func askWayAgain() async {
+        guard current == nil, var goal, goal.way != .looking else { return }
+        goal.way = .looking
+        goal.ways = []
+        goal.chosen = 0
+        self.goal = goal
+        await findWay()
+    }
+
     /// Go by another of the ways on offer: the card's row of them before a
     /// ride, or the same row under the numbers after a new way mid-ride,
     /// where a press is the rider choosing and the choice is over. A tap on
