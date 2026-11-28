@@ -19,9 +19,8 @@ import Observation
 /// distance but the one: a recording can only say what was recorded. The
 /// street is in the row.
 ///
-/// Russian is the exception: not the owner's voice but Dmitri's, an open
-/// voice made on a computer, chosen by the owner for want of a Russian
-/// speaker.
+/// Russian too, since 2026-11-28: until then it was Dmitri's, an open voice
+/// made on a computer, chosen by the owner for want of a Russian speaker.
 ///
 /// Where a recording is missing the phone's own voice reads the row's words
 /// instead, in English and Russian.
@@ -81,11 +80,12 @@ final class Guide {
 
     /// One recording. The raw value is the file's name after the language.
     enum Clip: String, CaseIterable {
-        case soon, left, right, straight, around, arrive, tunnel, off, rerouting
+        case soon, left, right, straight, around, arrive, tunnel, off, rerouting, train
         case morning, afternoon, evening, late
         case keepLeft = "keep-left"
         case keepRight = "keep-right"
         case wrongWay = "wrong-way"
+        case getOff = "get-off"
     }
 
     /// What has been said on this way, so each corner is said twice and no
@@ -177,12 +177,13 @@ final class Guide {
         say([.straight], L.t("turnStraight"))
     }
 
-    /// The train of a way by train, said on the way to its station: which
-    /// train, where it is going and where to get off — "Train RE33 towards
-    /// Narva at 06:25, get off at Ülemiste" — since the platform's board
-    /// names where the train is going and not the rider's stop. No
-    /// recording can say which train, so the phone's own voice reads it,
-    /// where it has one for the language.
+    /// The train of a way by train, said on the way to its station: "Take
+    /// the train", in the owner's voice. Which train, where it is going and
+    /// where to get off — "Train RE33 towards Narva at 06:25, get off at
+    /// Ülemiste" — are on the row, since no recording can say which train.
+    /// Until 2026-11-28 the phone's own voice read the whole of that, in
+    /// English and Russian, and Estonian and Azerbaijani heard nothing; it
+    /// still does where the recording is missing.
     ///
     /// Twice, as a corner is: from `soon`'s far end, whatever corners are
     /// still between, and again at the station — within `now` of it, or
@@ -200,7 +201,7 @@ final class Guide {
         let left = station.along - spot.along
         guard spot.off <= Way.astray, left >= 0, left <= Self.soon.upperBound else { return }
         guard said.insert(left <= Self.now ? "train-now" : "train-soon").inserted else { return }
-        speak(station.said)
+        say([.train], station.said)
     }
 
     /// The corner coming up, said about two hundred metres before it and
@@ -232,24 +233,25 @@ final class Guide {
     }
 
     /// At the station of a way by train, where the way waits for the rider
-    /// to find the platform (`Store.platform`): which train, where it is
-    /// going and where to get off, once — and not at all where `board` has
-    /// already said it at the station.
+    /// to find the platform (`Store.platform`): "Take the train", once —
+    /// and not at all where `board` has already said it at the station.
     func station(on way: Way) {
         guard voice, !talking, let station = way.steps.first(where: { $0.turn == .train }),
               said.insert("train-now").inserted else { return }
-        speak(station.said)
+        say([.train], station.said)
     }
 
-    /// On the train of a way by train, `along` its rail: "Get off at
-    /// Ülemiste", once, `alightBefore` the station. The phone's own voice,
-    /// as the train's other sentences are. Until 2026-11-25 nothing was
-    /// said on the train at all, and the first word after it was the first
-    /// turn of the ride on.
+    /// On the train of a way by train, `along` its rail: "Get off at the
+    /// next station", once, `alightBefore` the station — which, that near,
+    /// is the next one. The station's name is on the row. Until 2026-11-28
+    /// the phone's own voice said "Get off at Ülemiste", as it still does
+    /// where the recording is missing; until 2026-11-25 nothing was said on
+    /// the train at all, and the first word after it was the first turn of
+    /// the ride on.
     func alight(_ along: Double, on way: Way) {
         guard voice, !talking, let train = way.train, train.rail.upperBound - along <= Self.alightBefore,
               said.insert("train-off").inserted else { return }
-        speak(L.t("trainGetOff", ["to": train.to]))
+        say([.getOff], L.t("trainGetOff", ["to": train.to]))
     }
 
     /// A new way is being asked for, or another of the ways on the phone

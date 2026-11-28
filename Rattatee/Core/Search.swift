@@ -50,8 +50,8 @@ struct Spot: Identifiable, Equatable, Codable {
 ///
 /// And `train`, which is not one of the website's words but this app's: the
 /// corner where a way by train leaves the bike — the station — made here
-/// out of the train in /api/v1/route's `trains`. It has no recording; the
-/// row shows it and the phone's own voice reads it.
+/// out of the train in /api/v1/route's `trains`. The row shows which
+/// train, and the voice says "Take the train" (`Guide.board`).
 enum Turn: String {
     case left, right, straight, around, roundabout, arrive, tunnel, train
     case keepLeft = "keep-left"
