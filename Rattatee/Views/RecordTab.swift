@@ -63,9 +63,9 @@ struct RecordTab: View {
         .background(Theme.card.ignoresSafeArea(edges: .bottom))
         .animation(.default, value: store.current?.status)
         .sheet(isPresented: $searching) { SearchSheet() }
-        // The way is asked for from where the phone is, which it may only
-        // say a moment after the place was chosen.
-        .onChange(of: store.recorder.here == nil) { Task { await store.findWay() } }
+        // The way is asked for from where the phone is now, which it may
+        // only say a moment after the place was chosen (`Store.askFromHere`).
+        .onChange(of: store.recorder.hereAt) { Task { await store.heard() } }
         // And asked for before anything is chosen: a pin then has somewhere
         // to draw its way from, and does not wait on the phone's first fix
         // as well as on the website. On a new install this is where iOS asks
