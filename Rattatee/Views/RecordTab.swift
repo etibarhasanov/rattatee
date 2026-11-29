@@ -210,7 +210,13 @@ struct GoalCard: View {
             HStack(spacing: 10) {
                 VoiceButton()
                 if listable && store.user != nil {
-                    Button(L.t("goalList")) { listing = true }.buttonStyle(.bigQuiet)
+                    // Three buttons share the row since the voice's joined
+                    // it, and "Siyahıya əlavə et" is longer than the room:
+                    // it shrinks a little rather than being cut off.
+                    Button { listing = true } label: {
+                        Text(L.t("goalList")).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.bigQuiet)
                 }
                 Button(L.t("goalGo")) { store.start() }.buttonStyle(.big)
             }
