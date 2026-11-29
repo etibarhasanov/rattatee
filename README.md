@@ -7,6 +7,13 @@ street and per direction — and kept there too, for whoever is signed in.
 
 *Rattatee* is Estonian for a bike path.
 
+Rattatee is part of Tallinn Tastebuds, a free resource started by
+[Etibar Ädalät](https://tallinntastebuds.ee/u/etibar): a map of the places
+worth eating at, there to help the restaurants on it, people learning the
+Estonian a restaurant uses, and people who ride a bike. This app is the bike
+half — free, with no account needed — and the hope is that riders will use
+it to deliver food too.
+
 SwiftUI, iOS 17 and later, iPhone only, no third-party dependencies.
 
 ---
@@ -23,11 +30,9 @@ bikes: no recorder, no rides, no figures or pictures of them — the owner's
 word on 2026-11-23. What the app needs of the website is its API, and
 nothing here, in the code or on screen, says the website shows a ride.
 
-**It is an interface.** Rattatee has no server and no database of its own,
-the same as Kohuke (`etibarhasanov/kohuke`) and the map app
-(`etibarhasanov/TallinnTasteBudsApp`). It saves through the website's
-`POST /api/rides`. Its project structure, sign-in and networking are copied
-from Kohuke.
+**It is an interface.** Rattatee has no server and no database of its own.
+It saves through the website's `POST /api/v1/rides`, and signs in with the
+website's own accounts.
 
 **Nobody has to sign in, and then the ride is theirs alone.** People ride,
 press Save, and that is it: the ride stays on the phone, and the website
@@ -58,6 +63,18 @@ Three tabs.
     middle, and **Pause** and **Finish** the foot. It carries on with the
     screen off and the app in the background; iOS shows its blue location
     pill while it does.
+
+    **The map is close, and opened it is back on the rider.** Setting off
+    — Start, Go, Resume, Keep riding — glides the map to the rider with
+    half a kilometre of street across the screen, as Waze and Google's map
+    do, where until 2026-11-28 it was left as near as it happened to be and
+    Start moved nothing. Dragged or pinched, the map stays as the
+    rider put it; and each time the phone is opened mid-ride — unlocked, or
+    the app brought back to the front — it is close on the rider again, at
+    once, where before a thumb on the map had stopped it following for the
+    rest of the ride. Only while a ride is being recorded: before one the
+    map is for finding somewhere to go, and paused it shows the whole ride.
+    It asks the website for nothing (`Views/RideMap.swift`).
   - *Paused* — the same, greyed; nothing is recorded and the clock the
     average is taken over stops. **Resume**, Finish.
   - *Nice ride* — when it began and ended, and the ride's own numbers:
@@ -112,12 +129,12 @@ Three tabs.
   it is the phone's own ride, so it opens with no signal and for a ride saved
   with no account. The sums are the website's — `rideInsight()` in its
   `functions/api/_rides.js`, ported step for step to `Core/Insight.swift` —
-  so a ride reads the same here as in the map app, less `rideInsight()`'s
+  so a ride reads the same here as on the website, less `rideInsight()`'s
   top speed over 200 m, since the save card's over half a minute is already
   on the page.
 
   What the website has of it is on the page too. Signed in, a saved ride is
-  asked for by its id, `GET /api/rides/<id>`, and the line the website keeps
+  asked for by its id, `GET /api/v1/rides/<id>`, and the line the website keeps
   is drawn solid over the phone's, which goes faint: what is left of the
   phone's at each end is the 200 m that was never kept. A ride saved with no
   account was never kept, so there is nothing to ask for and its page says
@@ -126,11 +143,16 @@ Three tabs.
   **Remove from this phone** is at the foot, as the swipe is, and never for
   a ride still waiting.
 - **Account.** **Create account** or **Sign in** with a username and a
-  password, as in Kohuke, or continue with Apple or Google where the
-  website offers them — the same accounts as the site and Kohuke, made on
+  password, or continue with Apple or Google where the
+  website offers them — the same accounts as the site, made on
   the spot the first time — or, signed in, sign out and delete the
   account, whose rides add up on My rides. **Language**: the phone's, or
   English, Eesti or Русский for this app alone, switched at once. Under
+  **Ways by bike**, what a suggested way keeps off: **Avoid main-road
+  shoulders**, on, which is the website's quiet way; **Avoid
+  cobblestones** and **Avoid stairs**, off; and **Back to the usual ways**
+  once any is changed. Kept on the phone and sent with every way asked
+  (`Core/WayRules.swift`). Under
   **Look**, the colour, one of the website's four (Red, Green, Blue, Plum),
   and the background: **Like the phone**, which is where a new install
   starts, **Light** or **Dark**. Then Privacy, and under it which build
@@ -148,7 +170,7 @@ phone and nowhere else (`Core/Recents.swift`; swipe one away to forget it)
 by the phone alone, the rider's own places first and then a copy the phone
 keeps of every place the website's search knows: a name and a pin each, and
 nothing else (`Core/Venues.swift`). The copy is the website's whole roll,
-`GET /api/places` with no query, about 75 KB, asked for when the app opens
+`GET /api/v1/find` with no query, about 75 KB, asked for when the app opens
 if the phone's is missing or a week old — one request a week a phone, which
 is what lets opening the sheet and the first letters ask the website for
 nothing at all. From the third letter the website's own search is asked and
@@ -156,7 +178,7 @@ replaces those rows when it answers: its places first, then
 streets and districts, each with how far it is. From five letters a last row offers **Look for "…" on
 Google Maps**, exactly as the website's find bar does; what Google answers
 with goes to the top of the list, and the website keeps it, so the next
-search — here, in the map app or on the site — finds it without asking
+search — here or on the site — finds it without asking
 Google.
 
 Or touch the map. A tap on a place Apple's map names is somewhere to go
@@ -184,8 +206,12 @@ Where to? (SOMEWHERE CHOSEN IS HARDER TO MOVE, in the same file).
 to go: **Where to?** stays over the map while riding, under the numbers, and
 a place chosen there, or a touch on the map, is somewhere to go exactly as
 before a ride. The recording goes on underneath; the way is asked for from
-where the rider is and setting off the way they are going (`heading`, as a
-new way off the old one is), and as soon as it arrives the way's line is
+where the rider is and, while they are going, setting off the way they are
+going (`heading`, as a new way off the old one is). Standing still — no
+point kept for twenty seconds — or paused, it is asked with no heading, as
+before a ride, so its ways can be the ones people ride and a button can say
+*Ridden*: with a heading the website reads no rides at all
+(`Store.going`, STANDING, NOT GOING). As soon as it arrives the way's line is
 under the ridden one, the card says how much is left and the turns are shown
 and said. The website's first way is taken, with no choice of others, since
 the rider is moving. A touch chooses only while there is nowhere to go yet —
@@ -228,7 +254,11 @@ way as a row under the address, the way Google's map lists a journey: how
 long first, in the largest figures on the card after the name, and then how
 far — *18 min · 3.6 km*, and *Ridden* after it on the way riders have
 ridden. Where there is more than one way the buttons are under the row, and
-the row is the one chosen (`WayRow` in `Views/RecordTab.swift`). While
+the row is the one chosen (`WayRow` in `Views/RecordTab.swift`). A rider
+who has changed Ways by bike under Account reads a line under the row: that
+the way is by their settings, or, where the website could not keep them — a
+new way mid-ride, a ride between cities — that this is the usual way.
+Leaving Account with a switch changed asks the way on the card again, once. While
 riding, the way's line stays under the line actually ridden and the card
 says how much of the way is left.
 
@@ -291,15 +321,53 @@ has no voice for (`TrainLine` in `Views/RecordTab.swift`, `Guide.board`).
 
 While riding, the station is a corner
 like any other, with a train in the row in place of an arrow — *Train RE34
-at 09:31 to Kitseküla*. On the train the row stays the
-train's, counting down the kilometres to the station to get off at, from
-every fix on the rail good to 300 m; until 2026-11-25 it stayed at the last
-turn before the platform, since it was worked out from the last point
-ridden. Nothing is recorded there: a
+at 09:31 to Kitseküla* — until the rider is at it.
+
+**At the station, the way waits.** The way there is the router's, to a point
+on the platform, and nobody rides to that point: they wheel the bike through
+the station, find the subway or the lift, and stand on a platform — at
+Ülemiste across the tracks from where the router ends. On 2026-11-25 the
+owner reported what the app made of that: the last turns of the ride there,
+then *You're off the way*, then, after half a minute of wheeling the bike, a
+new way by bike, since a new way leaves trains out, pointing somewhere else
+entirely. Their words: it can be silent and let people find the train, and
+give an instruction there. So within 250 m of the station, as the crow
+flies, no turn is shown or said, nobody is told they are off the way, and
+no new way is asked — nor taken, if one asked on the way there comes back
+then. The row is the train's, on its orange: *Take the RE33 Narva* and
+*Leaves 06:25 · get off at Ülemiste*, the sign on the platform's board, the
+time and the stop. The voice says the train once on arriving. It waits
+until the train has the rider — the phone fast enough to be carried, or
+300 m along the rail — or until they are 500 m from the station, or five
+minutes past the time the train was to leave; then the way is followed as
+any is, and a rider who missed the train and rides off is given a new way
+by bike in time. It asks nothing of its own (`Store.platform`, AT THE
+STATION in `Core/Store.swift`).
+
+**On the train, where to get off.** The row counts down to the station to
+get off at — *3.9 km · Get off at Nõmme* — from every fix on the rail good
+to 300 m, and the phone's voice says *Get off at Nõmme* once, 600 m before
+it, with the bike still to be lifted off its hook (`Guide.alight`). Until
+2026-11-25 the row was the train's sentence again and nothing was said on
+the train at all. Nothing is recorded there: a
 point on the rail stretch of the way is not kept, so a saved ride is never
 a railway, and it goes on from the far station. The clock keeps running, as
 it does at a red light. A website from before the trains answers without
 them, and the app offers the bike ways as it always did.
+
+**The rail is measured whole.** A railway is drawn with a point at each
+bend, a kilometre apart on a straight, and until 2026-11-25 a way by train
+was measured as a ride is, by `Geo.length`, which leaves out any step over
+250 m as a walk or a lost signal. Asked for the train from Tallinn to Nõmme,
+the website answered 7.8 km of rail, and the app made it 4.0; to Keila,
+26.7 km made 8.7. Everything after the rail was placed that much early: the
+turns of the ride on from Keila eighteen kilometres back, in the middle of
+the train, so none was shown or said once the rider got off, and the far
+half of the rail was not the rail, so the station to get off at was nowhere
+on it. A leg is measured whole now, with the step from one leg to the next
+(`Way.length`), and a point is placed on a way in the same metres wherever
+on it the point is (`Way.place`), which until then was fifty metres out at
+the far end of the train to Keila.
 
 **The turns, shown and said.** The website says where the way turns, and
 under the numbers a row shows the next corner: an arrow, how far, what to
@@ -313,11 +381,12 @@ the phone remembers: a speaker and *Voice*, or a struck-through speaker and
 before, since a ride with nowhere to go hears nothing from it but the
 greeting at Start; until 2026-11-22 it was a small speaker at the end of the
 turn row, where it was easy to miss. The voice is the owner's,
-recorded: fifteen phrases in each language, listed in `docs/voice.md`,
-which is why it says no street names and no distance but the one.
-Azerbaijani, English and Estonian are recorded, all fifteen phrases of
-each; Russian is said by Dmitri, an open voice made on a computer, at the
-owner's word, for want of a Russian speaker. A roundabout is in the row and
+recorded: eighteen phrases in each of the four languages, listed in
+`docs/voice.md`, which is why it says no street names and no distance but
+the one. Russian has been the owner's too since 2026-11-28; until then it
+was Dmitri, an open voice made on a computer. A train is said in the same
+voice — "Take the train" on the way to the station, "Get off at the next
+station" on board — and which train and which station are on the row. A roundabout is in the row and
 is not said: a bike is mostly on the path beside one. A tunnel is said
 at its entrance, "Enter the tunnel", and with the turn before it where it
 starts just past one, as the Veerenni path under the railway does. A ride
@@ -374,33 +443,60 @@ is joined again, and after three tries the row says **No signal** and keeps
 trying every half minute; a tap tries at once (`Core/Radio.swift`,
 `Views/RadioRow.swift`).
 
-**Off the way, a new one.** It says first, and only then recalculates, at
-the owner's word. More than sixty metres from the way for two points in a
-row, the row says "You're off the way · 80 m from it" in place of the next
-turn, and the voice says it once; riding the way backwards for forty
-metres, it says "Going the wrong way". A few dozen metres off is often on
-purpose — a shop, a shortcut, a closed path — so nothing more happens yet,
-and back on the way the turns come back. Once the rider is plainly going
-wrong — 150 m from the way, 150 m ridden backwards along it, or thirty
-seconds or 250 m ridden since it was said — the app asks the website for a
-new way from where they are, by itself and with no button, since the phone
-is in a pocket. The thirty seconds are the owner's, from 2026-11-25:
-somebody riding somewhere else for longer than that is not at a shop, it
-is ongoing, so just find the new way and go. They are seconds of riding —
-standing at the shop, or at a light a street over, is not counted, and a
-rider who stops off the way and comes back keeps the way they had. Until
-then it took the 250 m alone, most of a minute a street away from a way
-the app had already said was not being ridden (`Store.lostSeconds`). The
-new way takes the old one's place and its first turn is said
-as any way's is. With no signal the row says "No new way yet" and it asks
-again thirty seconds later — and never sooner than thirty seconds after it
-last asked, answered or not, which is a hundred and twenty requests a
-ridden hour at the very worst (`Store.rerouteEvery`). The question carries
+**Off the way, a new one.** What the rider is told is what they can do
+something about, and a new way is asked as soon as they are plainly not on
+the old one. Until 2026-11-28 it said first and recalculated later: two
+points more than sixty metres from the way and the voice said "You're off
+the way", and the new way came thirty seconds of riding after that, with no
+word. Past a missed turn that was most of a minute with a warning and
+nothing to follow, and the owner's words for it were that it is said so
+early, that somebody being rerouted needs to be told so, and that a
+parallel street should still be fine.
+
+So the last few points say what the rider is doing. **Riding away** —
+thirty-five metres from the way or more, and further from it with nearly
+every metre ridden, two points running — is a turn missed or one taken on
+purpose, and the new way is asked at once: fifty or sixty metres past the
+corner, ten seconds or so. **Beside the way** — more than sixty metres
+from it and not getting further, the next street over or a path across a
+park — nothing is said, the row says "You're off the way · 80 m from it",
+and after twenty seconds of riding there the new way is asked, so the
+turns are for the street the rider is on; 150 m from the way it is asked
+at once. They are seconds of riding: standing at a shop or at a light a
+street over is not counted, and a rider who stops off the way and comes
+back keeps the way they had. **Backwards** along the way for forty metres,
+the voice says "Going the wrong way", since turning round is the rider's
+to do; ridden on to eighty, a new way the way they are going. And a rider
+off the way they were given but **on another** the website answered — the
+others on the card before the ride — is simply on that one, with nothing
+asked.
+
+Each time, the voice says "Rerouting" as the new way is asked for or
+taken, once, and when it has come what it begins with: its first corner
+as any way's is, where that is within two hundred metres or so, and "Go
+straight" where it is not, so "Rerouting" is never the last word. A new
+way answered after a train or a bus has pulled out with the rider on it
+is not taken. "You're
+off the way" is kept for the one time it is all there is to say: a new way
+was asked and none came back. Then the row says "No new way yet" and it
+asks again thirty seconds later, quietly — and never sooner than thirty
+seconds after it last asked, answered or not, which is a hundred and
+twenty requests a ridden hour at the very worst, as it was
+(`Store.rerouteEvery`). What it costs is one request for each time a rider
+leaves the way, where one who was back within half a minute used to ask
+nothing. Riding on past the place itself, within 150 m of it, is arriving
+and asks nothing at once. The question carries
 which way the rider is going — `heading`, worked out from the last thirty
 metres of the ride — and the website answers a way that sets off that way,
 so somebody who rode on past "Going the wrong way" is taken on from where
 they are headed and not told to turn around a second time (`Store.follow`,
-`Store.reroute`).
+`Store.leaving`, `Store.reroute`).
+
+**Still on the way.** On a long street with no corner the voice had nothing
+to say, and a rider with the phone in a pocket could not tell that from an
+app that had stopped. After two minutes of saying nothing, on the way and
+with the next corner 300 m off or more, it says "Go straight" — the
+recording there already is (`Guide.assure`).
 
 **On a train, the way waits.** A way by bike cannot be followed from a
 train, a bus or a car, and until 2026-11-25 the app could not tell one from
@@ -512,7 +608,7 @@ one. The website keeps them with the account and adds them to its
 totals; with nobody signed in it ignores them, and a rider with no
 account gets nothing new and has nothing more kept.
 
-All reads `GET /api/rides?totals=1` (`Core/AccountTotals.swift`): the
+All reads `GET /api/v1/rides?totals=1` (`Core/AccountTotals.swift`): the
 distance large, as the other spans have it, and *12 rides · 9 h 43 min
 riding* under it; then, a row each, the time stopped, the average, the top
 speed and the fastest kilometre where there are any, and the longest ride;
@@ -537,7 +633,9 @@ phone.
 
 - A point is kept when it is at least **12 m** from the last kept point and
   the fix is accurate to **30 m** or better.
-- A jump faster than **60 km/h** between two kept points is dropped.
+- A step faster than **60 km/h** from the last fix taken, kept or carried,
+  is not riding: it is carried, not kept (**A ride is the session it
+  was**).
 - Coordinates are rounded to **5 decimals**.
 - Every kept point also carries its **time** and its **accuracy**.
 - Core Location is asked for the `fitness` activity and the best accuracy,
@@ -602,8 +700,11 @@ by train or car, waiting, stopped — each with when it began, how far, how
 long, and the speed where it moved.
 
 - **A train is carried, not dropped.** A point too fast for a bike (over
-  60 km/h from the last one kept), or on the rails of a way by train, goes
-  into `Ride.carried`, one every 50 m. At Finish the carried points are
+  60 km/h from the last fix taken, kept or carried), or on the rails of a
+  way by train, goes into `Ride.carried`, one every 50 m. Until 2026-11-25
+  it was from the last one kept, which after a train is the platform it
+  left from, so off one quicker than 60 km/h door to door the riding was
+  carried too, and never followed, until the average fell. At Finish the carried points are
   gathered into the journeys they were — cut where two are more than two
   minutes apart, and only runs of four points and 300 m, since less is the
   fix jumping — and each goes to `Ride.aside` marked `vehicle` in
@@ -692,21 +793,21 @@ repository's `CLAUDE.md` under **What the app reads**.
 
 | | |
 |---|---|
-| `POST /api/rides` | `{ action: "save", anon: true, name, seconds, line }`, answered `{ ride: { id, meters, seconds } }` signed in, where the ride is kept, and `{ counted: true }` with no `ride` signed out, where it is counted and not kept. `line` is `[lat, lng, t, acc]` a point: five decimals, whole seconds since the ride began, whole metres — and `[lat, lng, t, acc, alt]`, from 2026-11-18, where the fix had a height, whole metres above the sea. `anon` is what lets a save with no session through; with a session the ride is on the account. Since 2026-11-22 every save carries `summary`, the whole ride in numbers, which a signed-in account adds up and the website otherwise ignores: `meters`, `seconds` (the active time), `total`, `stopped`, and where there are any `top` (km/h to one decimal), `fastest` (seconds) and `start` and `end` (`[lat, lng]`, 200 m in from each end). A ride with nothing inside the four cities, saved signed in, goes with `line: []` and no `anon`, answered `{ counted: true }`, or `signed-out` with no session, which marks it Not kept |
-| `GET /api/rides?totals=1` | what the signed-in account's rides add up to, for **All** on My rides: `{ ready, user, totals }`, `totals` null before any ride is added up, or `rides`, `meters`, `seconds`, `stopped`, `top` (km/h, or null), `fastest` (seconds, or null), `longest` (metres) and `since` (milliseconds since 1970). Asked when My rides appears signed in and when who is signed in changes, once a minute at most |
-| `GET /api/rides/<id>` | one saved ride, to the account it is under: `ride` with `meters` and `line`, the stored `[lat, lng]` pairs with the ends off. Asked when a saved ride's page opens signed in, and drawn over the phone's line; `not-found` and `signed-out` draw nothing. The rest of the answer, `insight`, is worked out on the phone instead |
-| `GET /api/places` | the whole roll, with no query, once a week: the copy Where to? answers the first letters from and a tap on the map is matched against, keeping `id`, `name`, `lat`, `lng` and `map` |
-| `GET /api/places?q=&near=&limit=` | the search: the website's places and the city's venues, reading `id`, `name`, `address`, `category`, `lat`, `lng` and `map` |
-| `GET /api/geocode?q=` | streets, addresses and districts: `results` with `label`, `where`, `lat`, `lng` |
-| `GET /api/lookup`, `POST /api/lookup` | **Look for it on Google Maps**: `ready`, then `{ q }` answered by `ok`, `why` and `places` in the search's rows. The button goes away on `why: "no-key"` and says it is resting on any other refusal |
-| `GET /api/v1/route?from=&to=&mode=bike` | asked first: everything `/api/route` answers below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and `/api/route` is asked instead |
-| `GET /api/route?from=&to=&mode=bike` | the suggested way: `meters`, `seconds`, `line`, and `others`, up to two more ways in the same three fields — and `ridden: true` on the way people have ridden, which the website puts first and the card names on its button (`style`, a name on every way, was sent for a day from 2026-11-19 and taken back; it is still read, and a word this build does not know is a button with no name); and for each way `steps`, where it turns — `at`, `turn`, `name`, and `exit` on a roundabout. The words of `turn` are `left`, `right`, `keep-left`, `keep-right`, `straight`, `around`, `roundabout`, `arrive` and `tunnel`, where the way goes into one; one the app does not know is left out |
-| `GET /api/lists` | the signed-in rider's lists: `lists` with `id`, `title` and `n` |
-| `POST /api/lists` | `create` (`title`, answered `id`), `place` (`name`, `address`, `lat`, `lng`, answered `place.id`) and `add` (`id`, `place`), and the errors `signed-out`, `full`, `too-many` and `title` |
-| `GET /api/account` | who the session is, and `appGoogle` / `appApple`, which draw the two sign-in buttons |
-| `POST /api/account` | `create` and `login` with `username` and `password`, answered with `user` or the errors `taken`, `username`, `password`, `no-match` and `slow-down`; `ticket`, `logout`, `delete` |
+| `POST /api/v1/rides` | `{ action: "save", anon: true, name, seconds, line }`, answered `{ ride: { id, meters, seconds } }` signed in, where the ride is kept, and `{ counted: true }` with no `ride` signed out, where it is counted and not kept. `line` is `[lat, lng, t, acc]` a point: five decimals, whole seconds since the ride began, whole metres — and `[lat, lng, t, acc, alt]`, from 2026-11-18, where the fix had a height, whole metres above the sea. `anon` is what lets a save with no session through; with a session the ride is on the account. Since 2026-11-22 every save carries `summary`, the whole ride in numbers, which a signed-in account adds up and the website otherwise ignores: `meters`, `seconds` (the active time), `total`, `stopped`, and where there are any `top` (km/h to one decimal), `fastest` (seconds) and `start` and `end` (`[lat, lng]`, 200 m in from each end). A ride with nothing inside the four cities, saved signed in, goes with `line: []` and no `anon`, answered `{ counted: true }`, or `signed-out` with no session, which marks it Not kept |
+| `GET /api/v1/rides?totals=1` | what the signed-in account's rides add up to, for **All** on My rides: `{ ready, user, totals }`, `totals` null before any ride is added up, or `rides`, `meters`, `seconds`, `stopped`, `top` (km/h, or null), `fastest` (seconds, or null), `longest` (metres) and `since` (milliseconds since 1970). Asked when My rides appears signed in and when who is signed in changes, once a minute at most |
+| `GET /api/v1/rides/<id>` | one saved ride, to the account it is under: `ride` with `meters` and `line`, the stored `[lat, lng]` pairs with the ends off. Asked when a saved ride's page opens signed in, and drawn over the phone's line; `not-found` and `signed-out` draw nothing. The rest of the answer, `insight`, is worked out on the phone instead |
+| `GET /api/v1/find` | the whole roll, with no query, once a week: the copy Where to? answers the first letters from and a tap on the map is matched against, keeping `id`, `name`, `lat`, `lng` and `map` |
+| `GET /api/v1/find?q=&near=&limit=` | the search: the website's places and the city's venues, reading `id`, `name`, `address`, `category`, `lat`, `lng` and `map` |
+| `GET /api/v1/geocode?q=&near=` | streets, addresses and districts: `results` with `label`, `where`, `lat`, `lng` |
+| `GET /api/v1/lookup`, `POST /api/v1/lookup` | **Look for it on Google Maps**: `ready`, then `{ q }` answered by `ok`, `why` and `places` in the search's rows. The button goes away on `why: "no-key"` and says it is resting on any other refusal |
+| `GET /api/v1/route?from=&to=&mode=bike` | the way, below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and the old `/api/route` is asked instead, which since 2026-11-21 answers 410 |
+| the way, in either answer | the suggested way: `meters`, `seconds`, `line`, and `others`, up to two more ways in the same three fields — and `ridden: true` on the way people have ridden, which the website puts first and the card names on its button (`style`, a name on every way, was sent for a day from 2026-11-19 and taken back; it is still read, and a word this build does not know is a button with no name); and for each way `steps`, where it turns — `at`, `turn`, `name`, and `exit` on a roundabout. The words of `turn` are `left`, `right`, `keep-left`, `keep-right`, `straight`, `around`, `roundabout`, `arrive` and `tunnel`, where the way goes into one; one the app does not know is left out |
+| `GET /api/v1/me/lists` | the signed-in rider's lists: `lists` with `id`, `title` and `n` |
+| `POST /api/v1/me/lists` | `create` (`title`, answered `id`), `place` (`name`, `address`, `lat`, `lng`, answered `place.id`) and `add` (`id`, `place`), and the errors `signed-out`, `full`, `too-many` and `title` |
+| `GET /api/v1/account` | who the session is, and `appGoogle` / `appApple`, which draw the two sign-in buttons |
+| `POST /api/v1/account` | `create` and `login` with `username` and `password`, answered with `user` or the errors `taken`, `username`, `password`, `no-match` and `slow-down`; `ticket`, `logout`, `delete` |
 | `GET /api/google?app=<challenge>` | the Google round trip, ending at `tallinntastebuds://signin` |
-| `POST /api/apple` | Apple's token and its nonce, answered as a sign-in |
+| `POST /api/v1/apple` | Apple's token and its nonce, answered as a sign-in |
 
 A line longer than 3,500 points, about forty kilometres, is thinned evenly
 before it is sent, and points outside the four boxes the server counts rides in — Tallinn, Tartu,
@@ -718,7 +819,7 @@ totals are the whole ride whatever the line leaves out.
 token for a bundle id, and `functions/api/_apple.js` there lists the ids it
 accepts; this app's is `ee.tallinntastebuds.rattatee.app`.
 
-**The words are compiled in**, unlike Kohuke's, because the app has to say
+**The words are compiled in**, rather than asked of the website, because the app has to say
 "Recording" with no signal. `Rattatee/Seed/strings.json` holds every string
 in the four languages; the ones the website has too (`account*`) were
 copied from its `data/ui.json` under the same keys, and the `ride*` ones
@@ -728,11 +829,11 @@ nothing asks for.
 
 ### What the website does not have yet
 
-- **The server's list in My rides.** `GET /api/rides?mine=1` answers a
-  signed-in account's rides; the app lists only what is on the phone, so
-  rides do not follow an account to a new phone yet.
-- **Everybody's rides on the map.** `GET /api/rides?bbox=` answers them; the
-  record map does not draw them yet.
+- **The server's list in My rides, and everybody's rides on the map.**
+  The app lists only what is on the phone, so rides do not follow an account
+  to a new phone. The website had both reads, `GET /api/v1/rides?mine=1` and
+  `?bbox=`, and since 2026-11-23 they answer `ready: false` and no rides:
+  the owner took them off for what they read.
 - **The radio's stations.** They are compiled in, so a station that moves
   its address is silent until a new build. The website already keeps a
   station a language in its `data/radio.json`; a list there that the app
@@ -765,7 +866,7 @@ Rattatee/
             Recents.swift       where the rider has gone before, newest first
             Lists.swift         the rider's lists, and adds waiting for signal
             Account.swift       signing in and out
-            SocialSignIn.swift  Google and Apple, Kohuke's file unchanged
+            SocialSignIn.swift  Google and Apple
             Disk.swift          the ride files, and where the other copies live
             Strings.swift       the words, the language chosen, and how a distance is said
   Views/    RecordTab.swift     Where to?, Ready, Recording, Paused
@@ -782,7 +883,7 @@ Rattatee/
             Theme.swift         the website's colours
   Seed/     strings.json        every string, in en, et, ru and az
             stations.json       the radio's stations
-  Voice/    <lang>-<clip>.m4a   the turns and greetings, fifteen in each language
+  Voice/    <lang>-<clip>.m4a   the turns, the train and the greetings, eighteen in each language
   *.lproj/  InfoPlist.strings   the location and motion questions, in each language
   PrivacyInfo.xcprivacy         the privacy manifest
 Config/     Info.plist          the two background modes and the languages
@@ -791,7 +892,7 @@ docs/       icon.html           the icon, drawn
             voice.md            the phrases to record, and where they go
 ```
 
-The project uses a synchronised folder, as Kohuke's does: a file added
+The project uses a synchronised folder: a file added
 under `Rattatee/` is in the build with no change to the project file.
 
 ## Building it
@@ -880,7 +981,7 @@ Connect refuses an icon that has one, even a fully opaque one.
 
 - A ride recorded on a real iPhone with the screen locked for the whole
   ride saves — and, saved signed in, comes back from `GET
-  /api/rides?bbox=`; saved signed out it is answered `counted` and comes
+  /api/v1/rides/<id>` on its page; saved signed out it is answered `counted` and comes
   back from nowhere.
 - Killing the app mid-ride, or losing signal at Save, does not lose the
   ride.
@@ -889,3 +990,7 @@ Connect refuses an icon that has one, even a fully opaque one.
 
 None of the three can be checked from a cloud session. CI proves the app
 compiles and draws its screens; the ride itself needs a phone and a bike.
+
+## Licence
+
+Rattatee is open source under the MIT licence (`LICENSE`), © 2026 Etibar Adalat.

@@ -51,18 +51,26 @@ designed with its frequency in mind before it is written:
 5. **Keep what does not change.** The places roll is kept a week in
    `venues.json`, and a failed fetch of it waits `Store.retryWait` like
    everything else.
-6. **Rerouting is bounded by distance, by thirty seconds of riding off the
-   way, and by time.** Riding, a new way is asked for 150 m off the old one
-   or thirty seconds ridden off it — `lostSeconds` — and never sooner than
+6. **Rerouting is asked when the rider has plainly left the way, and is
+   bounded by time.** Riding, a new way is asked for at once from a rider
+   riding away from the old one — `leaving` — or 150 m off it, and after
+   twenty seconds ridden beside it — `lostSeconds` — and never sooner than
    thirty seconds after the last was asked, answered or not —
-   `rerouteEvery`, both in `Core/Store.swift`. 120 requests a ridden hour at
-   the very worst, from a rider who never rides the way they are given;
+   `rerouteEvery`, all in `Core/Store.swift`. 120 requests a ridden hour at
+   the very worst, from a rider who never rides the way they are given,
+   and one for each time an ordinary rider leaves the way;
    WHAT IT ASKS, IN REQUESTS A RIDDEN HOUR there is the sum. On a train or
    in a car — the phone measuring itself past 40 km/h, `carriedSpeed` —
    nothing is asked, and riding again one new way is. Until 2026-11-24 the
    time held only after a miss, and a slow train whose points were kept as
    riding asked every 150 m it went. A new rule that asks more often says
    how often, in requests per ridden hour.
+7. **A setting is sent, not asked.** Ways by bike under Account
+   (`Core/WayRules.swift`) adds `avoid` to the way requests the app already
+   makes, and asks the way on the card again once when Account is left with
+   a switch changed — one request a visit, not one a switch. A rider off the
+   defaults is a different address, so their first ask of a trip is not
+   answered from the website's cache.
 
 **A query run by hand is priced too.** The Cloudflare tool a session holds
 reaches the site's production database from here as well, so

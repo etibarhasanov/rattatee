@@ -1,9 +1,9 @@
 # The voice: what to record
 
 The turns of a way are said aloud in recordings of the owner's voice — see
-`Rattatee/Core/Guide.swift` — and in Russian by a made one, Dmitri's. This
-is the dictionary: fifteen phrases, each in English, Estonian, Russian and
-Azerbaijani, sixty recordings in all.
+`Rattatee/Core/Guide.swift`. This is the dictionary: eighteen phrases, each
+in English, Estonian, Russian and Azerbaijani, seventy-two recordings in
+all, every one of them made.
 
 The app joins them. Before a corner it plays **In 200 metres** and then the
 turn; at the corner it plays the turn alone. So each phrase is recorded on
@@ -26,7 +26,21 @@ tunnel**, so the second does not cut the first off.
 | `arrive` | You have arrived | Oled kohal | Вы на месте | Çatdın |
 | `tunnel` | Enter the tunnel | Sõida tunnelisse | Въезжайте в тоннель | Tunelə gir |
 | `off` | You're off the way | Oled teelt maas | Вы сошли с пути | Yoldan çıxdın |
-| `wrong-way` | Going the wrong way | Vale suund | Вы едете не в ту сторону | Yanlış istiqamətdə gedirsən |
+| `wrong-way` | Going the wrong way | Vale suund | Не в ту сторону | Yanlış istiqamətdə gedirsən |
+| `rerouting` | Rerouting | Otsin uut teed | Ищем новый путь | Yeni yol axtarılır |
+| `train` | Take the train | Mine rongile | Садитесь на поезд | Qatara min |
+| `get-off` | Get off at the next station | Välju järgmises jaamas | Выходите на следующей станции | Növbəti stansiyada düş |
+
+**Go straight** is also what is said after two minutes of nothing, on a
+stretch with no corner within 300 m, so a rider knows the app is still
+with them (`Guide.assure`). It is the same recording.
+
+**Take the train** is said on the way to the station of a way by train,
+about two hundred metres before it and again there, and **Get off at the
+next station** on the train, 600 m before the rider's stop. Which train,
+where it is going and which station are on the screen: no recording can
+say them. Until 2026-11-28 the phone's own voice read them whole in English
+and Russian, as it still does where a file is missing.
 
 ## The greeting
 
@@ -52,11 +66,22 @@ on screen says so — "Roundabout, exit 2" — and the voice says nothing.
 The wording is yours to change: say a phrase the way you would say it, and
 it is right. Only the meaning has to match the file.
 
-**Recorded: Azerbaijani, English and Estonian, all fifteen of each**, on
-2026-11-18, each language in one take; and on 2026-11-23 twenty-four of
-them again, Estonian whole — see **Said again** below.
+**Recorded: Azerbaijani, English and Estonian, the first fifteen of each**,
+on 2026-11-18, each language in one take; and on 2026-11-23 twenty-four of
+them again, Estonian whole — see **Said again** below. Their last three —
+`rerouting`, `train` and `get-off` — on 2026-11-28, in one memo with the
+first Russian take (**Russian, said** below).
 
-**Russian is made, not recorded.** At the owner's word on 2026-11-23 it is
+**Russian, said.** On 2026-11-28 the owner said all eighteen Russian
+phrases, in a second memo after a first whose greetings came out in two
+pieces each, and they took the place of the made voice below. Every
+greeting still has a stop at its comma, which is cut to 0.3 s. `wrong-way`
+is "Не в ту сторону", shorter than the made voice's "Вы едете не в ту
+сторону". They were cut as **Cutting** says and checked by ear, by the
+owner, on a page of one player a phrase; no recogniser was to hand to
+write them back.
+
+**Until then Russian was made, not recorded.** At the owner's word on 2026-11-23 it was
 said by Dmitri, an open voice for Piper (`ru_RU-dmitri-medium`), rather
 than the phone's voice or a Russian speaker. Its model card gives the
 recordings it learnt from as NabuCasa's `voice-datasets`, CC0, and says it

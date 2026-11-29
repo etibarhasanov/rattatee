@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The Account tab: making an account or signing in — with a username and a
 /// password, or Apple or Google — which nobody has to do; signing out and
-/// deleting the account; the language; the colour and the background; the
+/// deleting the account; the language; what a way by bike keeps off
+/// (`WayRules`); the colour and the background; the
 /// privacy page; and, at the foot, which version and build this is. What the
 /// account's rides add up to is on My rides,
 /// under All on the card at the top (`StatsCard`).
@@ -13,6 +14,7 @@ struct AccountTab: View {
     var body: some View {
         @Bindable var style = StyleStore.shared
         @Bindable var lang = LangStore.shared
+        let rules = WayRules.shared
         NavigationStack {
             Form {
                 if let user = store.user {
@@ -46,6 +48,28 @@ struct AccountTab: View {
                         Text("Azərbaycanca").tag("az")
                     }
                     .foregroundStyle(Theme.ink)
+                }
+                .listRowBackground(Theme.card)
+
+                // What a way by bike keeps off: a switch a rule, each with
+                // its default, which is the owner's rules. A new one is a
+                // row in `WayRules.all`.
+                Section {
+                    ForEach(WayRules.all) { rule in
+                        Toggle(isOn: Binding(get: { rules.isOn(rule.id) }, set: { rules.set(rule.id, $0) })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(rule.title()).foregroundStyle(Theme.ink)
+                                Text(rule.note()).font(.footnote).foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
+                    if !rules.isDefault {
+                        Button(L.t("waysReset")) { rules.reset() }
+                    }
+                } header: {
+                    Text(L.t("waysTitle"))
+                } footer: {
+                    Text(L.t("waysFoot")).foregroundStyle(Theme.muted)
                 }
                 .listRowBackground(Theme.card)
 

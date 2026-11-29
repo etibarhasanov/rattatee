@@ -50,8 +50,8 @@ struct Spot: Identifiable, Equatable, Codable {
 ///
 /// And `train`, which is not one of the website's words but this app's: the
 /// corner where a way by train leaves the bike — the station — made here
-/// out of the train in /api/v1/route's `trains`. It has no recording; the
-/// row shows it and the phone's own voice reads it.
+/// out of the train in /api/v1/route's `trains`. The row shows which
+/// train, and the voice says "Take the train" (`Guide.board`).
 enum Turn: String {
     case left, right, straight, around, roundabout, arrive, tunnel, train
     case keepLeft = "keep-left"
@@ -127,6 +127,11 @@ struct Way: Equatable {
     /// website gave every way for a day from 2026-11-19 and then took back.
     /// Nil for a way with no name, which is every way but a ridden one.
     var style: Style?
+    /// Found under the owner's rules though the rider keeps off something
+    /// else: the website could not keep theirs — a ride between cities, a
+    /// new way mid-ride, BRouter resting, or a website from before it
+    /// learnt them. The card says so (`WayRules`).
+    var usual = false
 
     enum Style: String { case ridden, fastest, safest, quietest, shortest }
 
@@ -145,28 +150,40 @@ struct Way: Equatable {
     /// on it is, and how far off the point is from that spot. Measured to
     /// the segments and not the vertices, because a straight street is two
     /// vertices however long it is.
+    ///
+    /// In flat metres around each segment, on `Geo.metres`' own earth, so
+    /// `along` is the line's own length up to the spot wherever on it the
+    /// point is, and agrees with `length(of:)`. Until 2026-11-25 the whole
+    /// line was laid flat around the point, which is good to centimetres
+    /// across a city and was fifty metres out at the far end of a train to
+    /// Keila.
     func place(of here: CLLocationCoordinate2D) -> (along: Double, off: Double) {
         guard line.count > 1 else { return (0, .infinity) }
-        // Flat metres around the point: good to a few centimetres across a city.
-        let north = 111_320.0, east = 111_320.0 * cos(here.latitude * .pi / 180)
-        func flat(_ p: CLLocationCoordinate2D) -> (x: Double, y: Double) {
-            ((p.longitude - here.longitude) * east, (p.latitude - here.latitude) * north)
-        }
         var best = (along: 0.0, off: Double.infinity)
         var run = 0.0
-        var a = flat(line[0])
         for i in 1..<line.count {
-            let b = flat(line[i])
-            let dx = b.x - a.x, dy = b.y - a.y
+            let a = line[i - 1], b = line[i]
+            let east = Geo.degree * cos((a.latitude + b.latitude) / 2 * .pi / 180)
+            let dx = (b.longitude - a.longitude) * east, dy = (b.latitude - a.latitude) * Geo.degree
+            let hx = (here.longitude - a.longitude) * east, hy = (here.latitude - a.latitude) * Geo.degree
             let length = (dx * dx + dy * dy).squareRoot()
-            let t = length > 0 ? min(1, max(0, -(a.x * dx + a.y * dy) / (length * length))) : 0
-            let px = a.x + t * dx, py = a.y + t * dy
-            let off = (px * px + py * py).squareRoot()
+            let t = length > 0 ? min(1, max(0, (hx * dx + hy * dy) / (length * length))) : 0
+            let ox = hx - t * dx, oy = hy - t * dy
+            let off = (ox * ox + oy * oy).squareRoot()
             if off < best.off { best = (run + t * length, off) }
             run += length
-            a = b
         }
         return best
+    }
+
+    /// How long a line is, every step of it counted. Not `Geo.length`, which
+    /// is a ride's and leaves out any step past `Geo.gap` as a walk or a
+    /// lost signal: a railway is drawn with a point at each bend, a
+    /// kilometre apart on a straight, and measured that way the 7.8 km of
+    /// rail from Tallinn to Nõmme came to 4.0.
+    static func length(of line: [CLLocationCoordinate2D]) -> Double {
+        guard line.count > 1 else { return 0 }
+        return (1..<line.count).reduce(0.0) { $0 + Geo.metres(line[$1 - 1], line[$1]) }
     }
 
     /// The corner coming up from a point, and how far along the way it is —
@@ -192,26 +209,14 @@ struct Way: Equatable {
             && a.train == b.train
     }
 
-    /// How much of the way is left from a point: the way from its vertex
-    /// nearest the point to its end. Good to a street's width, which is all
-    /// "1.1 km left" claims.
+    /// How much of the way is left from a point: from the point to the
+    /// nearest spot on the line, and the line from there to its end. Until
+    /// 2026-11-25 it was from the nearest vertex, which on a railway drawn
+    /// a point a kilometre could be half a kilometre out.
     func left(from here: CLLocationCoordinate2D) -> Double {
         guard line.count > 1 else { return 0 }
-        func metres(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double {
-            Geo.metres(Point(lat: a.latitude, lng: a.longitude, t: 0, acc: 0),
-                       Point(lat: b.latitude, lng: b.longitude, t: 0, acc: 0))
-        }
-        var nearest = 0
-        var best = Double.infinity
-        for (i, p) in line.enumerated() {
-            let d = metres(here, p)
-            if d < best { best = d; nearest = i }
-        }
-        var rest = best
-        if nearest + 1 < line.count {
-            for i in (nearest + 1)..<line.count { rest += metres(line[i - 1], line[i]) }
-        }
-        return rest
+        let spot = place(of: here)
+        return spot.off + max(0, Self.length(of: line) - spot.along)
     }
 }
 
@@ -249,6 +254,24 @@ struct Train: Equatable {
             return []
         }
         return [(name: from, at: first), (name: to, at: last)].filter { !$0.name.isEmpty }
+    }
+
+    /// Where the rail begins: the station the train leaves from, where the
+    /// way waits for the rider to find it (`Store.platform`).
+    var boards: CLLocationCoordinate2D? { legs.first(where: { !$0.bike })?.line.first }
+
+    /// The moment the train leaves: `at` on Tallinn's clock, on whichever
+    /// day puts it nearest the moment given, since the website says a time
+    /// and no date and a train a little after midnight is asked for before
+    /// it. Nil where `at` is not a clock time.
+    func leaves(near now: Date) -> Date? {
+        let clock = at.split(separator: ":").compactMap { Int($0) }
+        guard clock.count == 2, let tallinn = TimeZone(identifier: "Europe/Tallinn") else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = tallinn
+        guard let day = calendar.date(bySettingHour: clock[0], minute: clock[1], second: 0, of: now) else { return nil }
+        let apart = day.timeIntervalSince(now)
+        return abs(apart) <= 12 * 3600 ? day : day.addingTimeInterval(apart > 0 ? -86_400 : 86_400)
     }
 
     /// The train as its own front says it, "RE33 Narva": the line and where
@@ -317,6 +340,11 @@ struct Goal: Equatable {
     var along = 0.0
     var back = 0.0
     var astray = 0
+    /// The last few points followed, each by how far the ride was and how
+    /// far from the way, and how many of them in a row were plainly going
+    /// away from it: `Store.leaving`. Started again with every new way.
+    var trail: [Trace] = []
+    var leaving = 0
     /// And how many fixes in a row the way was not followed by — too
     /// unsure, too fast, or on a train — were plainly far from it:
     /// `Store.note`.
@@ -326,6 +354,9 @@ struct Goal: Equatable {
     /// nothing of the way the rider will. Cleared once a new way is asked,
     /// or the rider is on the way again (CARRIED, NOT RIDDEN in Store.swift).
     var alighted = false
+    /// At the station of a way by train, looking for the platform: the way
+    /// waits, and the row says which train to take (`Store.platform`).
+    var atStation = false
     /// Where along the way the rider is on the train of a way by train,
     /// from the last fix placed on its rail: what the row counts down to
     /// the station to get off at. Nil off the rail, and cleared by the
@@ -347,21 +378,36 @@ struct Goal: Equatable {
     var alonePoints = 0
 }
 
+/// One point followed, as `Store.leaving` reads it: how far the ride was
+/// when it was kept, and how far from the way it is, both in metres.
+struct Trace: Equatable {
+    let ridden: Double
+    let off: Double
+}
+
 /// The rider has left the way to `Goal`, in one of two ways, and the row on
 /// the riding screen says which in place of the next turn.
 ///
-/// First it is only said: off by a street or turned round for a few dozen
-/// metres is often on purpose — a shop, a shortcut, a closed path. Ridden
-/// on until it is plainly not that, the app asks the website for a new way
-/// from where the rider is and setting off the way they are riding, by
-/// itself and with no button, since the phone is in a pocket. That is the
-/// owner's word: say it, then recalculate once the rider is really going
-/// wrong, in the direction they plainly want to go. And half a minute of
-/// riding somewhere else is going wrong, however near the way it is — the
-/// owner's word again, on 2026-11-25: by then it is ongoing, so just find
-/// the new way and go (`Store.lostSeconds`). Where the website has
-/// more than one new way, all of them are offered, quietly, and the one the
-/// rider rides on is the one they get: `Goal.picking`.
+/// What is said aloud is what the rider can do something about. Turned
+/// round along the way, "Going the wrong way" is said at once, since
+/// turning back is theirs to do. Off the way there is nothing to do but
+/// ride, so nothing is said until the app asks the website for a new way
+/// from where the rider is, setting off the way they are riding — by itself
+/// and with no button, since the phone is in a pocket — and then it says
+/// "Rerouting" (`Guide.rerouting`). That is the owner's word on 2026-11-28:
+/// "You're off the way" was said so early, and said of what? A rider told
+/// they are off the way and then left with the old one has been told
+/// nothing; a rider being given a new way needs to be told that. Until then
+/// it was the other way round, the warning spoken two points off the way
+/// and the new way arriving half a minute later with no word.
+///
+/// When it is asked is `Store.follow`'s to say: at once for a rider plainly
+/// riding away, and after `Store.lostSeconds` of riding for one who is only
+/// beside the way, on the next street over. Where the website has more
+/// than one new way, all of them are offered, quietly, and the one the
+/// rider rides on is the one they get: `Goal.picking`. Where it has none,
+/// "You're off the way" is what is left to say, once, and the row says it
+/// will be tried again.
 ///
 /// On a train or in a car it is the same row with how far, and no more:
 /// nothing is said, and no new way is asked until the rider is riding
@@ -369,13 +415,10 @@ struct Goal: Equatable {
 struct Lost: Equatable {
     enum Kind: Equatable { case off, back }
     var kind: Kind
-    /// How far the ride was, in metres, when it was first said.
-    let since: Double
-    /// How long the rider has ridden since it was first said, in seconds:
+    /// How long the rider has ridden since they left the way, in seconds:
     /// the time between the points kept since, but for a leg spent standing
     /// (`Timeline.still`). Ridden and not on the clock, because a stop off
-    /// the way is a shop or a door, which is what saying it first and
-    /// waiting was for, and not somebody riding somewhere else.
+    /// the way is a shop or a door, and not somebody riding somewhere else.
     var seconds = 0.0
     /// How far from the way the rider is, for "80 m from it".
     var metres: Double
@@ -508,13 +551,22 @@ enum Search {
         // Asked mid-ride, the way is to set off the way the rider is going:
         // the website's `heading`, which one from before it simply ignores.
         if let heading { query["heading"] = "\(heading)" }
+        // What the rider keeps off, every time and whole (`WayRules`).
+        query["avoid"] = WayRules.avoid
         var object = try? await rows("api/v1/route", query) as? [String: Any]
         if object?["version"] == nil { object = try? await rows("api/route", query) as? [String: Any] }
         guard let object, let first = way(object) else { return [] }
         // An answer from before the website offered others has no such
         // field, and is the one way.
-        return [first] + (object["others"] as? [[String: Any]] ?? []).compactMap { way($0) }
+        var ways = [first] + (object["others"] as? [[String: Any]] ?? []).compactMap { way($0) }
             + (object["trains"] as? [[String: Any]] ?? []).compactMap { train($0) }
+        // A rider off the defaults whose rules the website did not keep —
+        // or a website from before it answered `prefer` at all — is told.
+        let kept = (object["prefer"] as? [String: Any])?["kept"] as? Bool ?? false
+        if !kept && !WayRules.onDefaults {
+            for i in ways.indices { ways[i].usual = true }
+        }
+        return ways
     }
 
     /// One of the website's `trains` as a way: its legs end to end as the
@@ -540,7 +592,15 @@ enum Search {
         let said = ["line": rail.raw["name"] as? String ?? "", "at": rail.raw["at"] as? String ?? "",
                     "to": rail.raw["to"] as? String ?? "", "toward": rail.raw["headsign"] as? String ?? ""]
         for (i, leg) in legs.enumerated() {
-            let length = Geo.length(leg.line.map { Point(lat: $0.latitude, lng: $0.longitude, t: 0, acc: 0) })
+            // Where the leg begins along the whole line, as `Way.place`
+            // measures it: every step of the legs before it — a rail's long
+            // straights too, which `Geo.length` left out until 2026-11-25,
+            // so the turns of the ride on from Keila were placed eighteen
+            // kilometres early, in the middle of the train, and none was
+            // shown or said once the rider got off — and the step from one
+            // leg's end to the next one's start.
+            if let last = line.last { start += Geo.metres(last, leg.line[0]) }
+            let length = Way.length(of: leg.line)
             if leg.bike {
                 // Each ride's turns placed on that ride alone, so a turn
                 // cannot snap to another part of the trip that passes by.

@@ -51,6 +51,7 @@ struct RattateeApp: App {
 /// The three tabs. The app opens on Record: there is no first screen and no
 /// sign-in in the way of a ride.
 struct RootView: View {
+    @Environment(Store.self) private var store
     @State private var tab = LaunchScript.tab
 
     var body: some View {
@@ -69,5 +70,10 @@ struct RootView: View {
         // background: the phone's own, or Light or Dark whatever it says.
         .tint(Theme.accent)
         .preferredColorScheme(StyleStore.shared.look.scheme)
+        // Leaving Account with a switch of Ways by bike changed asks the way
+        // on the card again, once, rather than once a switch.
+        .onChange(of: tab) { old, _ in
+            if old == 2 && WayRules.shared.takeChanged() { Task { await store.askWayAgain() } }
+        }
     }
 }
