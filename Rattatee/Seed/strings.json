@@ -299,6 +299,12 @@
     "et": "Joon on vaid soovitus. Sõida, kust tahad.",
     "ru": "Линия — лишь подсказка. Езжайте как хотите."
   },
+  "goalPlanNote": {
+    "az": "Bu, sonrası üçün plandır. Get indi olduğun yerdən başlayır.",
+    "en": "A plan for later. Go rides from where you are, now.",
+    "et": "Plaan hilisemaks. Sõida alustab sealt, kus sa praegu oled.",
+    "ru": "Это план на потом. «Поехали» ведёт отсюда и сейчас."
+  },
   "goalRidden": {
     "az": "Sürülmüş yol",
     "en": "Ridden",
@@ -700,6 +706,30 @@
     "en": "Dropped pin",
     "et": "Märgitud punkt",
     "ru": "Отмеченная точка"
+  },
+  "planFromHere": {
+    "az": "Olduğun yerdən",
+    "en": "From your location",
+    "et": "Sinu asukohast",
+    "ru": "Отсюда"
+  },
+  "planFromHereRow": {
+    "az": "Olduğun yer",
+    "en": "Your location",
+    "et": "Sinu asukoht",
+    "ru": "Где вы сейчас"
+  },
+  "planFromPlace": {
+    "az": "Haradan: {name}",
+    "en": "From {name}",
+    "et": "Algus: {name}",
+    "ru": "От: {name}"
+  },
+  "planFromTitle": {
+    "az": "Haradan?",
+    "en": "From where?",
+    "et": "Kust?",
+    "ru": "Откуда?"
   },
   "privacyLink": {
     "az": "Məxfilik",
@@ -1486,6 +1516,96 @@
     "et": "Sinu teede järgi, mis on seatud kontol",
     "ru": "По вашим настройкам маршрутов в разделе «Аккаунт»",
     "az": "Hesabda qurduğunuz yollara görə"
+  },
+  "whenArrive": {
+    "az": "Çatış",
+    "en": "Arrive by",
+    "et": "Kohal",
+    "ru": "Прибыть к"
+  },
+  "whenArriveBy": {
+    "az": "{time} çat · {day}",
+    "en": "Arrive by {time} · {day}",
+    "et": "Kohal {time} · {day}",
+    "ru": "Прибыть к {time} · {day}"
+  },
+  "whenDay": {
+    "az": "Gün",
+    "en": "Day",
+    "et": "Päev",
+    "ru": "День"
+  },
+  "whenFooter": {
+    "az": "Tallin vaxtı ilə, iki həftə qabağa qədər.",
+    "en": "On Tallinn's clock, up to two weeks ahead.",
+    "et": "Tallinna aja järgi, kuni kaks nädalat ette.",
+    "ru": "По таллинскому времени, не дальше двух недель вперёд."
+  },
+  "whenLeave": {
+    "az": "Çıxış",
+    "en": "Leave at",
+    "et": "Lähen",
+    "ru": "Выезд в"
+  },
+  "whenLeaveAt": {
+    "az": "{time} çıx · {day}",
+    "en": "Leave at {time} · {day}",
+    "et": "Lähen {time} · {day}",
+    "ru": "Выезд в {time} · {day}"
+  },
+  "whenLeaveNow": {
+    "az": "İndi",
+    "en": "Leave now",
+    "et": "Kohe",
+    "ru": "Сейчас"
+  },
+  "whenNoTrainAt": {
+    "az": "O vaxt qatar yoxdur. Başqa vaxt seç və ya velosipedlə sür.",
+    "en": "No train around that time. Try another time, or ride.",
+    "et": "Sel ajal rongi ei lähe. Proovi muud aega või sõida rattaga.",
+    "ru": "В это время поезда нет. Выберите другое время или езжайте на велосипеде."
+  },
+  "whenNoTrainBy": {
+    "az": "O vaxta qədər oraya çatan qatar yoxdur. Başqa vaxt seç və ya velosipedlə sür.",
+    "en": "No train gets there by then. Try another time, or ride.",
+    "et": "Ükski rong ei jõua selleks ajaks kohale. Proovi muud aega või sõida rattaga.",
+    "ru": "Ни один поезд не успевает к этому времени. Выберите другое время или езжайте на велосипеде."
+  },
+  "whenNow": {
+    "az": "İndi",
+    "en": "Now",
+    "et": "Kohe",
+    "ru": "Сейчас"
+  },
+  "whenShow": {
+    "az": "Reysləri göstər",
+    "en": "Show departures",
+    "et": "Näita väljumisi",
+    "ru": "Показать рейсы"
+  },
+  "whenTime": {
+    "az": "Saat",
+    "en": "Time",
+    "et": "Kellaaeg",
+    "ru": "Время"
+  },
+  "whenTitle": {
+    "az": "Nə vaxt",
+    "en": "When",
+    "et": "Millal",
+    "ru": "Когда"
+  },
+  "whenToday": {
+    "az": "Bu gün",
+    "en": "Today",
+    "et": "Täna",
+    "ru": "Сегодня"
+  },
+  "whenTomorrow": {
+    "az": "Sabah",
+    "en": "Tomorrow",
+    "et": "Homme",
+    "ru": "Завтра"
   },
   "whyFast": {
     "az": "çox sürətli",

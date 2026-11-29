@@ -26,9 +26,24 @@ import SwiftUI
 /// were computed properties once, and SwiftUI asks a computed property again
 /// at every redraw and every place the body names it: eleven hundred
 /// distances sorted three times over whenever anything on the sheet moved.
+///
+/// FROM WHERE?
+///
+/// The same sheet is the card's From (`PlanRow`): titled From where?, with
+/// Your location as its first row, and a row chosen is handed to `from`
+/// rather than made somewhere to go — nil for Your location. It asks
+/// nothing the search does not, and a start is not a place the rider went,
+/// so it joins no recents.
 struct SearchSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
+
+    /// Where a row goes when the sheet is the card's From; nil is Where to?.
+    let from: ((Spot?) -> Void)?
+
+    init(from: ((Spot?) -> Void)? = nil) {
+        self.from = from
+    }
 
     @State private var text = ""
     @State private var found: [Spot] = []
@@ -71,6 +86,14 @@ struct SearchSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if from != nil && q.isEmpty {
+                    Button { choose(nil) } label: {
+                        Label(L.t("planFromHereRow"), systemImage: "location.fill")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                    }
+                    .listRowBackground(Theme.card)
+                }
                 if q.isEmpty && !recent.isEmpty {
                     Section {
                         ForEach(recent) { spot in
@@ -112,12 +135,12 @@ struct SearchSheet: View {
             .scrollContentBackground(.hidden)
             .background(Theme.paper.ignoresSafeArea())
             .overlay { if !q.isEmpty && rows.isEmpty { empty } }
-            .navigationTitle(L.t("searchPrompt"))
+            .navigationTitle(from == nil ? L.t("searchPrompt") : L.t("planFromTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button(L.t("close")) { dismiss() } }
             }
-            .searchable(text: $text, isPresented: $typing, placement: .navigationBarDrawer(displayMode: .always), prompt: L.t("searchPrompt"))
+            .searchable(text: $text, isPresented: $typing, placement: .navigationBarDrawer(displayMode: .always), prompt: from == nil ? L.t("searchPrompt") : L.t("planFromTitle"))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
         }
@@ -225,8 +248,12 @@ struct SearchSheet: View {
         }
     }
 
-    private func choose(_ spot: Spot) {
-        store.head(to: spot)
+    private func choose(_ spot: Spot?) {
+        if let from {
+            from(spot)
+        } else if let spot {
+            store.head(to: spot)
+        }
         dismiss()
     }
 }
