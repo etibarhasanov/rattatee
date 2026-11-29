@@ -148,8 +148,13 @@ struct ReadyCard: View {
     var body: some View {
         SheetCard {
             // Nothing to read: the map says where, and the button what.
-            Button(L.t("rideStart")) { store.start() }
-                .buttonStyle(.big)
+            // The voice's switch is beside it, so it is set before the
+            // ride begins rather than found once riding (`VoiceButton`).
+            HStack(spacing: 10) {
+                VoiceButton()
+                Button(L.t("rideStart")) { store.start() }
+                    .buttonStyle(.big)
+            }
         }
     }
 }
@@ -203,6 +208,7 @@ struct GoalCard: View {
             Note(text: listable && store.user == nil && goal.way != .missing ? L.t("goalListSignIn") : note)
                 .padding(.top, 10).padding(.bottom, 14)
             HStack(spacing: 10) {
+                VoiceButton()
                 if listable && store.user != nil {
                     Button(L.t("goalList")) { listing = true }.buttonStyle(.bigQuiet)
                 }
@@ -694,8 +700,7 @@ struct LostRow: View {
 }
 
 /// The foot of the screen while riding: the radio, with the voice's button
-/// at its end where there is somewhere to go, and under them Pause or
-/// Resume, and Finish.
+/// at its end, and under them Pause or Resume, and Finish.
 ///
 /// A build without the radio (`Radio.offered`, so every release for now)
 /// has no row for it. The voice's button moves to the start of the Pause
@@ -710,12 +715,12 @@ struct RecordingCard: View {
             if Radio.offered {
                 HStack(spacing: 10) {
                     RadioRow()
-                    if store.goal != nil { VoiceButton() }
+                    VoiceButton()
                 }
                 .padding(.bottom, 10)
             }
             HStack(spacing: 10) {
-                if !Radio.offered && store.goal != nil { VoiceButton() }
+                if !Radio.offered { VoiceButton() }
                 if ride.status == .recording {
                     Button(L.t("ridePause")) { store.pause() }.buttonStyle(.bigQuiet)
                 } else {
@@ -733,12 +738,18 @@ struct RecordingCard: View {
 /// At the owner's word on 2026-11-22, two buttons at the foot, one for the
 /// music and one for the voice. Until then the voice's switch was a small
 /// speaker at the end of the turn row, up among the numbers, where it was
-/// easy to miss. It is shown only while there is somewhere to go — from
-/// the moment one is chosen, so it does not come and go while a way is
-/// being looked for. With nowhere to go the voice says nothing but the
-/// greeting at Start, and a button that switched nothing would only take
-/// the radio's room. The radio keeps its row and its next and previous: it
-/// is narrower by this square and no more.
+/// easy to miss. The radio keeps its row and its next and previous: it is
+/// narrower by this square and no more.
+///
+/// ALWAYS THERE
+///
+/// Until 2026-11-29 it was shown only while there was somewhere to go, on
+/// the reasoning that with nowhere to go the voice says nothing but the
+/// greeting at Start. The owner's word that day: the voice is to be turned
+/// on or off before a ride starts, and the switch always there. So it is
+/// beside Start, beside Go, and at the foot of every ride, with somewhere
+/// to go or not — off, the greeting is not said either, and a rider who
+/// chooses a place mid-ride has already chosen whether to hear its turns.
 ///
 /// On, the speaker is in the accent and the word is "Voice"; off, both are
 /// muted and the word is "Off". The ground is the quiet one either way: the

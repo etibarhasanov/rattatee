@@ -377,10 +377,12 @@ a pocket — "In 200 metres, turn right" about two hundred metres before, and
 second it takes, and with the screen locked. A button at the foot of the
 riding screen, at the end of the radio's row, switches it off and on, and
 the phone remembers: a speaker and *Voice*, or a struck-through speaker and
-*Off*. It is there from the moment somewhere to go is chosen and not
-before, since a ride with nowhere to go hears nothing from it but the
-greeting at Start; until 2026-11-22 it was a small speaker at the end of the
-turn row, where it was easy to miss. The voice is the owner's,
+*Off*. It is always there: beside Start and beside Go before a ride, so
+the voice is set before it begins, and at the foot of every ride, with
+somewhere to go or not — off, not even the greeting at Start is said. Until
+2026-11-29 it showed only once somewhere to go was chosen, and until
+2026-11-22 it was a small speaker at the end of the turn row, where it was
+easy to miss. The voice is the owner's,
 recorded: eighteen phrases in each of the four languages, listed in
 `docs/voice.md`, which is why it says no street names and no distance but
 the one. Russian has been the owner's too since 2026-11-28; until then it
@@ -393,8 +395,8 @@ starts just past one, as the Veerenni path under the railway does. A ride
 with nowhere to go has no row and no voice (`Core/Guide.swift`).
 
 **A radio, under the voice.** At the foot of the riding screen, over Pause
-and Finish, a row says **📻 Play radio** — the whole width with nowhere to
-go, and beside the voice's button where there is somewhere, so the music and
+and Finish, a row says **📻 Play radio**, with the voice's button at its end, so the
+music and
 the voice are two buttons side by side and either can be had without the
 other. A tap plays a station: Raadio
 Tallinn in Estonian and Azerbaijani, Radio Paradise in English and Raadio 4
