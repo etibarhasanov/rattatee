@@ -85,6 +85,4 @@ The site's side of the same rule is **Every read has a price, set before it
 is written** in its `CLAUDE.md`. A change here that made the site dearer
 shows up on Cloudflare's dashboard and nowhere else — D1, the database,
 Metrics, and its list of statements by rows read — which the owner can open
-and a session cannot: the site's own count of its reads, the card that
-`/admin/stats` opened on, came out on 2026-11-29, having held a small part
-of what was billed.
+and a session cannot.
