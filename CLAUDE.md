@@ -82,5 +82,9 @@ refused. It needs the site checked out beside this one
 (`../tallinntastebuds`); without it, every call that looks like D1 asks.
 
 The site's side of the same rule is **Every read has a price, set before it
-is written** in its `CLAUDE.md`; `/admin/stats` there shows the day's reads by
-table, which is where a change here that made the site dearer shows up.
+is written** in its `CLAUDE.md`. A change here that made the site dearer
+shows up on Cloudflare's dashboard and nowhere else — D1, the database,
+Metrics, and its list of statements by rows read — which the owner can open
+and a session cannot: the site's own count of its reads, the card that
+`/admin/stats` opened on, came out on 2026-11-29, having held a small part
+of what was billed.
