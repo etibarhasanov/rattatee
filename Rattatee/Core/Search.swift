@@ -376,6 +376,86 @@ struct Goal: Equatable {
     /// other — and for how many points in a row, while `picking`.
     var aloneOn: Int?
     var alonePoints = 0
+    /// Where the way sets off, where the rider chose somewhere other than
+    /// where the phone is, and when: the card's From and When (A PLAN FOR
+    /// LATER, below). Nil is from here, and now.
+    var from: Spot?
+    var when: When?
+
+    /// Whether the ways on the card are a plan rather than the ride about
+    /// to start: from somewhere else, or at another time.
+    var planned: Bool { from != nil || when != nil }
+}
+
+/// A PLAN FOR LATER
+///
+/// The way by train hangs on the timetable, and a rider deciding tonight
+/// how to get to Tartu tomorrow wants tomorrow's train, from the station
+/// they will set off from — not the one leaving now from the sofa. So the
+/// card before a ride carries From and When, as the website's Directions
+/// panel does, at the owner's word on 2026-11-29: From is where the phone
+/// is until the rider picks somewhere in the same search as Where to?, and
+/// When is Leave now until they pick Leave at or Arrive by, a day of the
+/// next fortnight and a time on Tallinn's clock.
+///
+/// /api/v1/route by bike takes `at=YYYY-MM-DDTHH:MM` and `arrive=1` and
+/// picks the train against that moment — the first that leaves after it, or
+/// the last that still gets there by it. The ways by bike do not change
+/// with the hour; the router has no traffic. A plan is one request a
+/// choice, as a place picked is.
+///
+/// A plan is to look at. Go rides from where the rider is, now: it asks
+/// the way again that way and starts (`Store.go`), and every new way asked
+/// mid-ride is from here and now as it always was. And a plan is asked
+/// with no cookie: a way asked from somewhere else would otherwise move the
+/// website's last-seen pin for the site's own account, which reads `from`
+/// as where its rider is (`functions/api/_seen.js` there).
+struct When: Equatable {
+    /// Arrive by, rather than leave at.
+    var arrive: Bool
+    var at: Date
+
+    /// How far ahead the website plans: WHEN_AHEAD in its route.js, past
+    /// which it refuses with `bad-time`.
+    static let ahead = 14
+
+    static let tallinn: TimeZone = TimeZone(identifier: "Europe/Tallinn") ?? .current
+
+    static var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = tallinn
+        return c
+    }
+
+    /// `at` as the website reads it: the wall clock in Tallinn.
+    var query: String {
+        let c = Self.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+        return String(format: "%04d-%02d-%02dT%02d:%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0)
+    }
+
+    /// "18:30", on Tallinn's clock.
+    var clock: String {
+        let c = Self.calendar.dateComponents([.hour, .minute], from: at)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
+    /// Today, Tomorrow, or the day's own short name and date.
+    var day: String {
+        let c = Self.calendar
+        if c.isDateInToday(at) { return L.t("whenToday") }
+        if c.isDateInTomorrow(at) { return L.t("whenTomorrow") }
+        let f = DateFormatter()
+        f.timeZone = Self.tallinn
+        f.locale = Locale(identifier: L.lang)
+        f.setLocalizedDateFormatFromTemplate("EEEMMMd")
+        return f.string(from: at)
+    }
+
+    /// The When button, set: "Leave at 18:30 · Tomorrow".
+    var label: String {
+        let gaps = ["time": clock, "day": day]
+        return arrive ? L.t("whenArriveBy", gaps) : L.t("whenLeaveAt", gaps)
+    }
 }
 
 /// One point followed, as `Store.leaving` reads it: how far the ride was
@@ -452,8 +532,8 @@ enum Search {
 
     struct Failed: Error {}
 
-    private static func rows(_ path: String, _ query: [String: String]) async throws -> Any {
-        try JSONSerialization.jsonObject(with: try await API.data(path, query))
+    private static func rows(_ path: String, _ query: [String: String], signed: Bool = true) async throws -> Any {
+        try JSONSerialization.jsonObject(with: try await API.data(path, query, signed: signed))
     }
 
     private static func spot(_ row: [String: Any], kind: Spot.Kind? = nil) -> Spot? {
@@ -542,7 +622,12 @@ enum Search {
     /// without trains: a new app reads an old website. An app from before
     /// this asks /api/route alone and is never offered a train it could not
     /// draw.
-    static func ways(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D, heading: Int? = nil) async -> [Way] {
+    ///
+    /// `when`, from the card's When, asks the trains for that moment, and
+    /// `signed: false` asks with no cookie — both for a plan, A PLAN FOR
+    /// LATER above.
+    static func ways(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D, heading: Int? = nil,
+                     when: When? = nil, signed: Bool = true) async -> [Way] {
         var query = [
             "from": "\(Geo.round5(from.latitude)),\(Geo.round5(from.longitude))",
             "to": "\(Geo.round5(to.latitude)),\(Geo.round5(to.longitude))",
@@ -553,8 +638,12 @@ enum Search {
         if let heading { query["heading"] = "\(heading)" }
         // What the rider keeps off, every time and whole (`WayRules`).
         query["avoid"] = WayRules.avoid
-        var object = try? await rows("api/v1/route", query) as? [String: Any]
-        if object?["version"] == nil { object = try? await rows("api/route", query) as? [String: Any] }
+        if let when {
+            query["at"] = when.query
+            if when.arrive { query["arrive"] = "1" }
+        }
+        var object = try? await rows("api/v1/route", query, signed: signed) as? [String: Any]
+        if object?["version"] == nil { object = try? await rows("api/route", query, signed: signed) as? [String: Any] }
         guard let object, let first = way(object) else { return [] }
         // An answer from before the website offered others has no such
         // field, and is the one way.
