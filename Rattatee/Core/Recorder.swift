@@ -43,6 +43,22 @@ final class Recorder: NSObject {
     /// Where the phone last said it was, however sure: what search measures
     /// its distances from and a suggested way starts at. Not a ride's point.
     private(set) var here: CLLocationCoordinate2D?
+    /// When it said so. Before a ride nothing keeps `here` up to date — it
+    /// is one fix asked for (`locate`) — so on its own it is wherever the
+    /// phone was when the app was last opened, which can be hours and
+    /// kilometres ago. Until 2026-11-29 a way was asked from it as it was,
+    /// and set off from a street the rider had long left.
+    private(set) var hereAt: Date?
+
+    /// How old `here` may be and still be asked a way from.
+    static let freshFor: TimeInterval = 30
+
+    /// Whether `here` is where the phone is now, near enough to ask a way
+    /// from: said in the last `freshFor` seconds, or a ride recording, whose
+    /// updates say every five metres and nothing while it stands still.
+    var fresh: Bool {
+        running || (hereAt.map { -$0.timeIntervalSinceNow < Self.freshFor } ?? false)
+    }
 
     /// Every fix good enough to consider, in order.
     @ObservationIgnored var onPoint: (@MainActor (Point) -> Void)?
@@ -94,6 +110,10 @@ final class Recorder: NSObject {
     /// Asks the question first if iOS never has.
     func locate() {
         if allowed {
+            // The map's blue dot keeps Core Location busy while the app is
+            // open, and the manager knows its last fix at once; the one
+            // asked for can take seconds to come.
+            if let fix = manager.location { heard(fix) }
             manager.requestLocation()
         } else if !refused {
             ask { [weak self] in self?.manager.requestLocation() }
@@ -106,6 +126,14 @@ final class Recorder: NSObject {
         manager.showsBackgroundLocationIndicator = true
         manager.startUpdatingLocation()
         running = true
+    }
+
+    /// Take a fix for where the phone is, if it is one and newer than what
+    /// `here` already says.
+    private func heard(_ fix: CLLocation) {
+        guard fix.horizontalAccuracy >= 0, fix.timestamp > (hereAt ?? .distantPast) else { return }
+        here = fix.coordinate
+        hereAt = fix.timestamp
     }
 
     func stop() {
@@ -135,7 +163,7 @@ extension Recorder: CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         MainActor.assumeIsolated {
-            if let last = locations.last, last.horizontalAccuracy >= 0 { here = last.coordinate }
+            if let last = locations.last { heard(last) }
             for fix in locations {
                 // A negative accuracy is no fix at all.
                 guard fix.horizontalAccuracy >= 0 else { continue }

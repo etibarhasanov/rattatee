@@ -259,8 +259,36 @@ final class Store {
         // Where to? opens on where the rider has been (`Recents`).
         if !demo { Recents.shared.add(spot) }
         guide.forget()
+        askFromHere()
+    }
+
+    /// How long a way waits for the phone to say where it is now before it
+    /// is asked from wherever the phone last said, so a phone with no sky
+    /// still gets a way.
+    static let fixWait: Duration = .seconds(5)
+    /// A way is being asked for: the fix that comes meanwhile asks nothing.
+    @ObservationIgnored private var asking = false
+
+    /// Ask the way on the card from where the phone is now. Where it last
+    /// said is good enough if that was a moment ago or a ride is recording;
+    /// otherwise the way waits for the fix `locate` asks for — the next
+    /// `heard` — or `fixWait`, whichever comes first. One request a place
+    /// chosen, as it always was: whichever comes second finds it asked.
+    private func askFromHere() {
         recorder.locate()
-        Task { await findWay() }
+        if recorder.fresh {
+            Task { await findWay() }
+        } else {
+            Task {
+                try? await Task.sleep(for: Self.fixWait)
+                await findWay(stale: true)
+            }
+        }
+    }
+
+    /// The phone said where it is: a way still waiting on that is asked now.
+    func heard() async {
+        await findWay()
     }
 
     /// A touch on the map before a ride, or during one: a tap on a place
@@ -292,8 +320,11 @@ final class Store {
         }
     }
 
-    func findWay() async {
-        guard !demo, let goal, goal.way == .looking, let here = recorder.here else { return }
+    func findWay(stale: Bool = false) async {
+        guard !demo, !asking, let goal, goal.way == .looking, let here = recorder.here,
+              stale || recorder.fresh else { return }
+        asking = true
+        defer { asking = false }
         // Chosen while going, the way sets off the way the rider is going,
         // as a new way off the old one does (`reroute`). Standing still,
         // paused or before a ride it is asked with no heading — STANDING,
@@ -319,7 +350,7 @@ final class Store {
         goal.ways = []
         goal.chosen = 0
         self.goal = goal
-        await findWay()
+        askFromHere()
     }
 
     /// Go by another of the ways on offer: the card's row of them before a
