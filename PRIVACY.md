@@ -62,13 +62,16 @@ the app then cannot record a ride.
   service it uses (OpenStreetMap Germany) to work out the way by bike. They
   are not kept and not connected to your account.
 - **Saving a ride without an account.** When you press Save, the parts of
-  the ride inside Tallinn, Tartu, Pärnu and Narva are sent. The site adds
+  the ride inside Tallinn, Tartu, Pärnu and Narva are sent, less its first
+  and last 150 to 300 metres, which never leave your phone. The site adds
   them to its counts of how each stretch of street is ridden — how many
   rides crossed it, which way and how steadily — and **keeps nothing of the
   ride itself**. The ride stays on your phone.
 - **Saving a ride with an account.** The site keeps the ride under your
-  account: the way you rode with the first and last 200 metres taken off,
-  so where you start and stop is not kept; its length, times and name; and
+  account: the way you rode with the first and last 150 to 300 metres taken
+  off — a different amount at each end of every ride, cut on your phone
+  before it is sent — so where you start and stop is never sent; its
+  length, times and name; and
   the numbers of the whole ride, such as distance, riding time and top
   speed, which it adds up into totals only you can see. Nobody else can ask
   the site for a ride: the way of one is read only by you, signed in, and by

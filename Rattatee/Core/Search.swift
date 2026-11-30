@@ -145,9 +145,14 @@ struct Way: Equatable {
     /// `Store.follow` says the rider is off the way and, if they stay off,
     /// finds a new one.
     static let astray: Double = 60
+    /// Further than this from the line, and nearer than `astray`, the row
+    /// points the rider back to it (`JoinRow`) in place of the corner. Past
+    /// the twenty metres a fix wanders in the Old Town, so a rider on the
+    /// street the line is drawn down is not told to join it.
+    static let join: Double = 25
 
     /// Where a point is on the way: how far along the line the nearest spot
-    /// on it is, and how far off the point is from that spot. Measured to
+    /// on it is, how far off the point is from that spot, and the spot. Measured to
     /// the segments and not the vertices, because a straight street is two
     /// vertices however long it is.
     ///
@@ -157,9 +162,9 @@ struct Way: Equatable {
     /// line was laid flat around the point, which is good to centimetres
     /// across a city and was fifty metres out at the far end of a train to
     /// Keila.
-    func place(of here: CLLocationCoordinate2D) -> (along: Double, off: Double) {
-        guard line.count > 1 else { return (0, .infinity) }
-        var best = (along: 0.0, off: Double.infinity)
+    func place(of here: CLLocationCoordinate2D) -> (along: Double, off: Double, at: CLLocationCoordinate2D) {
+        guard line.count > 1 else { return (0, .infinity, here) }
+        var best = (along: 0.0, off: Double.infinity, at: here)
         var run = 0.0
         for i in 1..<line.count {
             let a = line[i - 1], b = line[i]
@@ -170,7 +175,11 @@ struct Way: Equatable {
             let t = length > 0 ? min(1, max(0, (hx * dx + hy * dy) / (length * length))) : 0
             let ox = hx - t * dx, oy = hy - t * dy
             let off = (ox * ox + oy * oy).squareRoot()
-            if off < best.off { best = (run + t * length, off) }
+            if off < best.off {
+                best = (run + t * length, off,
+                        CLLocationCoordinate2D(latitude: a.latitude + t * (b.latitude - a.latitude),
+                                               longitude: a.longitude + t * (b.longitude - a.longitude)))
+            }
             run += length
         }
         return best
@@ -188,11 +197,21 @@ struct Way: Equatable {
 
     /// The corner coming up from a point, and how far along the way it is —
     /// or nothing off the way, past the last corner, or on a way with none.
+    ///
+    /// A corner is behind the rider only once they are further past it than
+    /// they are off the line. The nearest spot on the line to a rider beside
+    /// a corner is often on the street after it, and until 2026-11-30 that
+    /// was the corner done: the owner, coming up Tatari a few dozen metres short
+    /// of the line, where the way turns left along Vabaduse väljak, was
+    /// shown "120 m, turn right" — the corner after — with the left still to
+    /// make. Now the left is the corner, at no metres, until they are on the
+    /// line past it, and it is said if it was not.
     func next(from here: CLLocationCoordinate2D) -> (step: Step, metres: Double)? {
         guard !steps.isEmpty else { return nil }
         let spot = place(of: here)
-        guard spot.off <= Self.astray, let step = steps.first(where: { $0.along > spot.along }) else { return nil }
-        return (step, step.along - spot.along)
+        guard spot.off <= Self.astray,
+              let step = steps.first(where: { $0.along > spot.along - spot.off }) else { return nil }
+        return (step, max(0, step.along - spot.along))
     }
 
     /// One of the website's steps, placed on this way's line.

@@ -83,11 +83,11 @@ Three tabs.
     active and total time, and the average over the active time. Then an optional
     name (60 characters), **Save ride** and **Throw it away** (asked twice),
     and the two things worth knowing first: no name is ever shown with a
-    ride, and the first and last 200 m are left off. There are no totals
+    ride, and the first and last 150–300 m are left off. There are no totals
     across rides, on purpose: the app is for recording a ride and sending
     it. Top speed is the fastest half-minute, not the fastest pair of
     points, so one GPS jump cannot claim 60 km/h.
-  - *Too short to keep* — under 700 m, with **Keep riding**.
+  - *Too short to keep* — under 900 m, with **Keep riding**.
   - *Saved*, with the same numbers, or *Kept on this phone* when the server could not be reached,
     or *Not kept* when it refused the ride for good.
 - **My rides.** Every ride recorded on this phone, newest first, under the
@@ -136,7 +136,7 @@ Three tabs.
   What the website has of it is on the page too. Signed in, a saved ride is
   asked for by its id, `GET /api/v1/rides/<id>`, and the line the website keeps
   is drawn solid over the phone's, which goes faint: what is left of the
-  phone's at each end is the 200 m that was never kept. A ride saved with no
+  phone's at each end is the 150–300 m that was never sent. A ride saved with no
   account was never kept, so there is nothing to ask for and its page says
   nothing of the website: the line is the phone's own. Waiting and Not
   kept are in the pill under the title.
@@ -394,7 +394,14 @@ the far end of the train to Keila.
 
 **The turns, shown and said.** The website says where the way turns, and
 under the numbers a row shows the next corner: an arrow, how far, what to
-do and the street it is onto. A voice says the same, since the phone is in
+do and the street it is onto. A rider beside a corner and not yet on the
+line is still shown that corner, until they are further past it than they
+are off the line (`Way.next`): until 2026-11-30 the nearest spot on the
+street after it made the corner done, and the row skipped to the one after
+with the turn still to make. Further than 25 m from the line and not yet
+off the way, the row is an arrow to the line instead, turned from the way
+the rider is going, and how far — *Back to the way* (`JoinRow`) — and
+nothing is said. A voice says the same, since the phone is in
 a pocket — "In 200 metres, turn right" about two hundred metres before, and
 "Turn right" at the corner — over music, which is turned down for the
 second it takes, and with the screen locked. A button at the foot of the
@@ -624,7 +631,8 @@ save carries the ride in a few numbers the phone has already worked out
 (`Ride.summary` in `Core/Ride.swift`): the distance ridden, the active
 time and the time Start to Finish, the time stopped, the top speed and the
 fastest kilometre, and where the kept line would begin and end — the
-first point 200 m in from each end, so no door is in it. They are the whole ride, not the line that is sent: a ride that went
+first point of the line that is sent, 150–300 m in from each end, so no
+door is in it. They are the whole ride, not the line that is sent: a ride that went
 out past the four cities adds every kilometre of it, and one that never
 came near them is sent with no line at all, for its numbers alone —
 *Saved*, with *It was outside the cities, so it is not a bike route, but
@@ -818,7 +826,7 @@ repository's `CLAUDE.md` under **What the app reads**.
 
 | | |
 |---|---|
-| `POST /api/v1/rides` | `{ action: "save", anon: true, name, seconds, line }`, answered `{ ride: { id, meters, seconds } }` signed in, where the ride is kept, and `{ counted: true }` with no `ride` signed out, where it is counted and not kept. `line` is `[lat, lng, t, acc]` a point: five decimals, whole seconds since the ride began, whole metres — and `[lat, lng, t, acc, alt]`, from 2026-11-18, where the fix had a height, whole metres above the sea. `anon` is what lets a save with no session through; with a session the ride is on the account. Since 2026-11-22 every save carries `summary`, the whole ride in numbers, which a signed-in account adds up and the website otherwise ignores: `meters`, `seconds` (the active time), `total`, `stopped`, and where there are any `top` (km/h to one decimal), `fastest` (seconds) and `start` and `end` (`[lat, lng]`, 200 m in from each end). A ride with nothing inside the four cities, saved signed in, goes with `line: []` and no `anon`, answered `{ counted: true }`, or `signed-out` with no session, which marks it Not kept |
+| `POST /api/v1/rides` | `{ action: "save", anon: true, name, seconds, line }`, answered `{ ride: { id, meters, seconds } }` signed in, where the ride is kept, and `{ counted: true }` with no `ride` signed out, where it is counted and not kept. `line` is `[lat, lng, t, acc]` a point: five decimals, whole seconds since the ride began, whole metres — and `[lat, lng, t, acc, alt]`, from 2026-11-18, where the fix had a height, whole metres above the sea. `anon` is what lets a save with no session through; with a session the ride is on the account. Since 2026-11-22 every save carries `summary`, the whole ride in numbers, which a signed-in account adds up and the website otherwise ignores: `meters`, `seconds` (the active time), `total`, `stopped`, and where there are any `top` (km/h to one decimal), `fastest` (seconds) and `start` and `end` (`[lat, lng]`, where the line sent begins and ends). Since 2026-11-30 every save also says `trimmed: true`: the phone has cut a random 150–300 m off the start and the finish of `line` itself, drawn once a ride and kept with it (`Ride.ends`), so the doors never leave it, and the website cuts nothing more off those two ends. A ride with nothing inside the four cities, saved signed in, goes with `line: []` and no `anon`, answered `{ counted: true }`, or `signed-out` with no session, which marks it Not kept |
 | `GET /api/v1/rides?totals=1` | what the signed-in account's rides add up to, for **All** on My rides: `{ ready, user, totals }`, `totals` null before any ride is added up, or `rides`, `meters`, `seconds`, `stopped`, `top` (km/h, or null), `fastest` (seconds, or null), `longest` (metres) and `since` (milliseconds since 1970). Asked when My rides appears signed in and when who is signed in changes, once a minute at most |
 | `GET /api/v1/rides/<id>` | one saved ride, to the account it is under: `ride` with `meters` and `line`, the stored `[lat, lng]` pairs with the ends off. Asked when a saved ride's page opens signed in, and drawn over the phone's line; `not-found` and `signed-out` draw nothing. The rest of the answer, `insight`, is worked out on the phone instead |
 | `GET /api/v1/find` | the whole roll, with no query, once a week: the copy Where to? answers the first letters from and a tap on the map is matched against, keeping `id`, `name`, `lat`, `lng` and `map` |

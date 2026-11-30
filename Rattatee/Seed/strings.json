@@ -647,6 +647,12 @@
     "et": "Teest {dist} eemal",
     "ru": "В {dist} от него"
   },
+  "joinWay": {
+    "az": "Yola qayıt",
+    "en": "Back to the way",
+    "et": "Tagasi teele",
+    "ru": "Вернитесь на путь"
+  },
   "lostRerouting": {
     "az": "Yeni yol axtarılır",
     "en": "Rerouting",
@@ -822,16 +828,16 @@
     "ru": "Ехать дальше"
   },
   "rideKeptDrawn": {
-    "en": "The solid line is what the website kept, {dist}, with no name on it. The faint ends are on this phone only: the first and last 200 m are left off.",
-    "et": "Täisljoon on see, mille sait alles hoidis, {dist}, ilma nimeta. Kahvatud otsad on ainult selles telefonis: esimesed ja viimased 200 m jäetakse ära.",
-    "ru": "Сплошная линия — то, что сохранил сайт, {dist}, без имени. Бледные концы есть только на этом телефоне: первые и последние 200 м отрезаются.",
-    "az": "Bütöv xətt saytın saxladığıdır, {dist}, adsız. Solğun uclar yalnız bu telefondadır: ilk və son 200 m kəsilir."
+    "en": "The solid line is what the website kept, {dist}, with no name on it. The faint ends are on this phone only: the first and last 150–300 m are left off.",
+    "et": "Täisljoon on see, mille sait alles hoidis, {dist}, ilma nimeta. Kahvatud otsad on ainult selles telefonis: esimesed ja viimased 150–300 m jäetakse ära.",
+    "ru": "Сплошная линия — то, что сохранил сайт, {dist}, без имени. Бледные концы есть только на этом телефоне: первые и последние 150–300 м отрезаются.",
+    "az": "Bütöv xətt saytın saxladığıdır, {dist}, adsız. Solğun uclar yalnız bu telefondadır: ilk və son 150–300 m kəsilir."
   },
   "rideKeptMetres": {
-    "en": "The website kept {dist} of it, with no name on it: the first and last 200 m are left off.",
-    "et": "Sait hoidis sellest alles {dist}, ilma nimeta: esimesed ja viimased 200 m jäetakse ära.",
-    "ru": "Сайт сохранил из неё {dist}, без имени: первые и последние 200 м отрезаются.",
-    "az": "Sayt bundan {dist} saxladı, adsız: ilk və son 200 m kəsilir."
+    "en": "The website kept {dist} of it, with no name on it: the first and last 150–300 m are left off.",
+    "et": "Sait hoidis sellest alles {dist}, ilma nimeta: esimesed ja viimased 150–300 m jäetakse ära.",
+    "ru": "Сайт сохранил из неё {dist}, без имени: первые и последние 150–300 м отрезаются.",
+    "az": "Sayt bundan {dist} saxladı, adsız: ilk və son 150–300 m kəsilir."
   },
   "rideLeftOut": {
     "az": "{dist} piyada və ya maşınla — xəritədə nöqtələrlə, yalnız bu telefonda qalır, velosiped sürüşü kimi göndərilmir.",
@@ -918,16 +924,16 @@
     "ru": "Сохранить"
   },
   "rideSaveWhyApp": {
-    "az": "O, təsdiqlənmiş velosiped marşrutu olur. Adın onunla heç vaxt göstərilmir, ilk və son 200 m isə kəsilir.",
-    "en": "It becomes a confirmed bike route. Your name is never shown with it, and the first and last 200 m are left off.",
-    "et": "Sellest saab kinnitatud rattatee. Sinu nime selle juures kunagi ei näidata ning esimesed ja viimased 200 m jäetakse ära.",
-    "ru": "Она станет подтверждённым велосипедным маршрутом. Ваше имя рядом с ней никогда не показывается, а первые и последние 200 м отрезаются."
+    "az": "O, təsdiqlənmiş velosiped marşrutu olur. Adın onunla heç vaxt göstərilmir, ilk və son 150–300 m isə kəsilir.",
+    "en": "It becomes a confirmed bike route. Your name is never shown with it, and the first and last 150–300 m are left off.",
+    "et": "Sellest saab kinnitatud rattatee. Sinu nime selle juures kunagi ei näidata ning esimesed ja viimased 150–300 m jäetakse ära.",
+    "ru": "Она станет подтверждённым велосипедным маршрутом. Ваше имя рядом с ней никогда не показывается, а первые и последние 150–300 м отрезаются."
   },
   "rideSaveWhyPhone": {
-    "az": "O, bu telefonda qalır. Sayt yalnız keçdiyin küçələri sayır, ilk və son 200 m olmadan, gedişin özünü isə saxlamır. Gedişlərini hesabda saxlamaq üçün hesab yarat.",
-    "en": "It stays on this phone. The website only counts the streets you rode, without the first and last 200 m, and keeps no ride. To save your rides to an account, create one.",
-    "et": "See jääb sellesse telefoni. Sait loeb ainult kokku tänavad, mida mööda sõitsid, ilma esimese ja viimase 200 meetrita, ega hoia sõitu alles. Kui tahad sõite oma kontole salvestada, loo konto.",
-    "ru": "Она останется на этом телефоне. Сайт только учитывает улицы, по которым вы проехали, без первых и последних 200 м, и саму поездку не хранит. Чтобы сохранять поездки в аккаунте, создайте его."
+    "az": "O, bu telefonda qalır. Sayt yalnız keçdiyin küçələri sayır, ilk və son 150–300 m olmadan, gedişin özünü isə saxlamır. Gedişlərini hesabda saxlamaq üçün hesab yarat.",
+    "en": "It stays on this phone. The website only counts the streets you rode, without the first and last 150–300 m, and keeps no ride. To save your rides to an account, create one.",
+    "et": "See jääb sellesse telefoni. Sait loeb ainult kokku tänavad, mida mööda sõitsid, ilma esimese ja viimase 150–300 meetrita, ega hoia sõitu alles. Kui tahad sõite oma kontole salvestada, loo konto.",
+    "ru": "Она останется на этом телефоне. Сайт только учитывает улицы, по которым вы проехали, без первых и последних 150–300 м, и саму поездку не хранит. Чтобы сохранять поездки в аккаунте, создайте его."
   },
   "rideSaved": {
     "az": "Saxlanıldı",
@@ -954,10 +960,10 @@
     "ru": "Сохраняем…"
   },
   "rideShortServer": {
-    "az": "İlk və son 200 m çıxılandan sonra saxlamağa çox az qalır.",
-    "en": "Once the first and last 200 m are taken off, too little is left to keep.",
-    "et": "Kui esimesed ja viimased 200 m ära võtta, jääb alles hoidmiseks liiga vähe.",
-    "ru": "Если отрезать первые и последние 200 м, остаётся слишком мало, чтобы сохранить."
+    "az": "İlk və son 150–300 m çıxılandan sonra saxlamağa çox az qalır.",
+    "en": "Once the first and last 150–300 m are taken off, too little is left to keep.",
+    "et": "Kui esimesed ja viimased 150–300 m ära võtta, jääb alles hoidmiseks liiga vähe.",
+    "ru": "Если отрезать первые и последние 150–300 м, остаётся слишком мало, чтобы сохранить."
   },
   "rideShortTitle": {
     "az": "Saxlamaq üçün çox qısadır",
