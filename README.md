@@ -394,7 +394,11 @@ the far end of the train to Keila.
 
 **The turns, shown and said.** The website says where the way turns, and
 under the numbers a row shows the next corner: an arrow, how far, what to
-do and the street it is onto. A voice says the same, since the phone is in
+do and the street it is onto. A rider beside a corner and not yet on the
+line is still shown that corner, until they are further past it than they
+are off the line (`Way.next`): until 2026-11-30 the nearest spot on the
+street after it made the corner done, and the row skipped to the one after
+with the turn still to make. A voice says the same, since the phone is in
 a pocket — "In 200 metres, turn right" about two hundred metres before, and
 "Turn right" at the corner — over music, which is turned down for the
 second it takes, and with the screen locked. A button at the foot of the

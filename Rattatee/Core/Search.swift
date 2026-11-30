@@ -188,11 +188,21 @@ struct Way: Equatable {
 
     /// The corner coming up from a point, and how far along the way it is —
     /// or nothing off the way, past the last corner, or on a way with none.
+    ///
+    /// A corner is behind the rider only once they are further past it than
+    /// they are off the line. The nearest spot on the line to a rider beside
+    /// a corner is often on the street after it, and until 2026-11-30 that
+    /// was the corner done: the owner, coming up Tatari a few dozen metres short
+    /// of the line, where the way turns left along Vabaduse väljak, was
+    /// shown "120 m, turn right" — the corner after — with the left still to
+    /// make. Now the left is the corner, at no metres, until they are on the
+    /// line past it, and it is said if it was not.
     func next(from here: CLLocationCoordinate2D) -> (step: Step, metres: Double)? {
         guard !steps.isEmpty else { return nil }
         let spot = place(of: here)
-        guard spot.off <= Self.astray, let step = steps.first(where: { $0.along > spot.along }) else { return nil }
-        return (step, step.along - spot.along)
+        guard spot.off <= Self.astray,
+              let step = steps.first(where: { $0.along > spot.along - spot.off }) else { return nil }
+        return (step, max(0, step.along - spot.along))
     }
 
     /// One of the website's steps, placed on this way's line.
