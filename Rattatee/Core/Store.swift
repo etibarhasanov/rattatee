@@ -101,9 +101,11 @@ final class Store {
     @ObservationIgnored private let network = NWPathMonitor()
 
     /// The shortest ride worth saving. The server's `MIN_METERS` (300) is
-    /// what is left after its `ENDS` (200) come off both ends, so the ride
-    /// itself has to be 300 + 2 × 200 — the same 700 as the website's.
-    static let shortest: Double = 700
+    /// what has to be left once the ends come off, and each end is up to
+    /// `Geo.endsMax` (300), so the ride itself has to be 300 + 2 × 300 for
+    /// it to be kept whatever the draw. It was 700 while the ends were a
+    /// fixed 200.
+    static let shortest: Double = 900
     /// The longest name — `MAX_NAME` on the server.
     static let longestName = 60
     /// A point is kept once the phone is this far from the last kept one.
@@ -1154,15 +1156,25 @@ final class Store {
     /// outside, as it would have been signed out. One request, once, for a
     /// kind of ride that is rare already.
     private func send(_ id: String) async {
-        guard let ride = self.ride(id) else { return }
-        let outside = ride.outside
+        guard var ride = self.ride(id) else { return }
+        // The ends are drawn once and kept with the ride (`Ride.ends`),
+        // here and not at Save so a ride saved by a build before them is
+        // cut too.
+        let ends = ride.ends ?? Geo.drawEnds()
+        ride.ends = ends
+        // The doors stay on the phone: the start and the finish are cut off
+        // here, and `trimmed` tells the website it need not. A ride with
+        // nothing left inside the cities once they are off goes as one
+        // outside them, below.
+        let sent = Geo.trim(ride.points, ends: ends)
+        let outside = sent.lazy.filter(Geo.inCity).prefix(2).count < 2
         var outcome = ride
 
         if outside && (ride.phoneOnly == true || !API.holdsSession) {
             outcome.status = .refused
             outcome.problem = "outside"
         } else {
-            let line: [[Double]] = outside ? [] : Geo.line(ride.points)
+            let line: [[Double]] = outside ? [] : Geo.line(sent)
             var body: [String: Any] = [
                 "action": "save",
                 "name": ride.name,
@@ -1172,7 +1184,8 @@ final class Store {
                 "line": line,
                 // The whole ride in numbers, for a signed-in rider's
                 // account to add up; ignored with no session.
-                "summary": ride.summary
+                "summary": ride.summary,
+                "trimmed": true
             ]
             // Lets a save with no session through, to be counted and not
             // kept; with one, the session wins and the ride is on the

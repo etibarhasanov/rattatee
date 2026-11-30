@@ -170,6 +170,14 @@ struct Ride: Codable, Identifiable, Equatable {
     /// ride from before this field, which decodes the same.
     var tries: Int?
 
+    /// How much of the start and of the finish is cut off on this phone
+    /// before the ride is sent, in metres of riding: `[start, finish]`,
+    /// each drawn between `Geo.endsMin` and `Geo.endsMax` the first time
+    /// the ride is sent (`Store.send`) and kept, so a ride sent again is
+    /// cut where it was the first time and the website finds it again by
+    /// its numbers. Nil on a ride not sent yet.
+    var ends: [Double]?
+
     /// Riding time, pauses left out.
     func seconds(at now: Date = Date()) -> Int {
         before + (since.map { max(0, Int(now.timeIntervalSince($0))) } ?? 0)
@@ -274,7 +282,9 @@ struct Ride: Codable, Identifiable, Equatable {
     /// Whether nothing of the ride is inside the four cities (`Geo.cities`):
     /// fewer than two points there, so `Geo.line` has no line to send. With
     /// nobody signed in such a ride is not sent at all; signed in it goes
-    /// with an empty line, for its `summary` alone — `Store.send`.
+    /// with an empty line, for its `summary` alone — `Store.send`, which
+    /// asks it again of what is left once `ends` are cut off, so a ride
+    /// whose bit in a city was all in its ends goes the same way.
     var outside: Bool {
         points.lazy.filter(Geo.inCity).prefix(2).count < 2
     }
@@ -287,7 +297,7 @@ struct Ride: Codable, Identifiable, Equatable {
     ///
     /// It is the whole ride as ridden, where the line is not. The line is
     /// only what is inside the four cities, thinned past `Geo.maxPoints`,
-    /// and the server takes 200 m off each end of it; these are worked out
+    /// with `ends` cut off its start and finish; these are worked out
     /// over every point the rider kept, so a ride into the countryside adds
     /// up to every kilometre of it on the account, and one that never came
     /// near a city adds up too, with no line at all. Nothing set aside at
@@ -301,11 +311,10 @@ struct Ride: Codable, Identifiable, Equatable {
     ///   left out of a ride under one.
     /// - `top`: the save card's top speed, the fastest half-minute in km/h
     ///   to one decimal, left out where there is none.
-    /// - `start` and `end`: `[lat, lng]` where the line the website keeps
-    ///   would begin and end — the first point `Geo.ends` of riding in from
-    ///   each end — so the account can say where rides set off and arrive
-    ///   without anybody's door in it. Both left out of a ride under twice
-    ///   that, which has no middle to name.
+    /// - `start` and `end`: `[lat, lng]` where the line sent begins and
+    ///   ends — the first point `ends` of riding in from each end — so the
+    ///   account can say where rides set off and arrive without anybody's
+    ///   door in it. Both left out of a ride too short to have a middle.
     var summary: [String: Any] {
         let insight = Insight(self)
         var sum: [String: Any] = [
@@ -316,9 +325,10 @@ struct Ride: Codable, Identifiable, Equatable {
         ]
         if let top = topSpeed { sum["top"] = (top * 10).rounded() / 10 }
         if let fastest = insight?.fastest { sum["fastest"] = Int(fastest.seconds.rounded()) }
-        if metres >= Geo.ends * 2,
-           let start = Geo.point(Geo.ends, into: points),
-           let end = Geo.point(Geo.ends, into: points.reversed()) {
+        let cut = ends ?? [Geo.endsMax, Geo.endsMax]
+        if metres >= cut[0] + cut[1],
+           let start = Geo.point(cut[0], into: points),
+           let end = Geo.point(cut[1], into: points.reversed()) {
             sum["start"] = [Geo.round5(start.lat), Geo.round5(start.lng)]
             sum["end"] = [Geo.round5(end.lat), Geo.round5(end.lng)]
         }
@@ -394,18 +404,42 @@ enum Geo {
         return m
     }
 
-    /// How much of each end of a ride the website never keeps — `ENDS` on
-    /// the server, in `functions/api/rides.js`, where a ride's first and
-    /// last 200 m are cut off before it is stored or counted, which is
-    /// where a home or a workplace would be. The save card promises it in
-    /// so many words ("the first and last 200 m are left off"), and
-    /// `Store.shortest` is built on it. Change it there, change it here.
-    static let ends: Double = 200
+    /// How much of each end of a ride never leaves the phone: somewhere
+    /// between these two, drawn afresh for every end of every ride, which
+    /// is where a home or a workplace would be. Until 2026-11-30 the phone
+    /// sent the whole ride and the website cut a fixed 200 m off each end,
+    /// and a cut that is always the same is one a reader can measure back
+    /// to the door; now the doors are cut here, by an amount nobody but
+    /// this phone knows, and the save says `trimmed` so the website cuts
+    /// nothing more. It is `ENDS_MIN` and `ENDS_MAX` in the website's
+    /// `functions/api/rides.js`, which cuts the same band off a save that
+    /// does not say so. The save card promises it in so many words ("the
+    /// first and last 150–300 m are left off"), and `Store.shortest` is
+    /// built on it. Change it there, change it here.
+    static let endsMin: Double = 150
+    static let endsMax: Double = 300
+
+    /// A fresh `[start, finish]` cut for a ride — `Ride.ends`.
+    static func drawEnds() -> [Double] {
+        [Double.random(in: endsMin...endsMax), Double.random(in: endsMin...endsMax)]
+    }
+
+    /// The points left once `ends` of riding is cut off the start and the
+    /// finish, counted as `point(_:into:)` counts; none for a ride shorter
+    /// than the two.
+    static func trim(_ points: [Point], ends: [Double]) -> [Point] {
+        guard let first = point(ends[0], into: points),
+              let last = point(ends[1], into: points.reversed()),
+              let from = points.firstIndex(of: first),
+              let to = points.lastIndex(of: last),
+              from < to else { return [] }
+        return Array(points[from...to])
+    }
 
     /// The first point `distance` of riding into a line, counted as
     /// `length` counts — a gap is not riding — or nil for a line not that
-    /// long. The server's `cut()` beside `ENDS`, over the whole ride rather
-    /// than the line it was sent; the end of a ride is the same asked of
+    /// long. The server's `cutEnd()` beside `ENDS_MIN`, over the whole ride
+    /// rather than the line it was sent; the end of a ride is the same asked of
     /// the points reversed.
     static func point<S: Sequence>(_ distance: Double, into points: S) -> Point? where S.Element == Point {
         var run = 0.0
