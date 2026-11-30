@@ -538,6 +538,9 @@ struct RideDash: View {
                 TrainRow(title: L.distance(max(0, train.rail.upperBound - along)),
                          words: L.t("trainGetOff", ["to": train.to]))
                     .padding(.top, 10)
+            } else if let join, !store.carried {
+                Divider().overlay(Theme.hairline).padding(.top, 10)
+                JoinRow(metres: join.metres, turn: join.turn).padding(.top, 10)
             } else if let next, !store.carried || next.step.turn == .train {
                 Divider().overlay(Theme.hairline).padding(.top, 10)
                 TurnRow(step: next.step, metres: next.metres).padding(.top, 10)
@@ -628,6 +631,20 @@ struct RideDash: View {
         return way.next(from: last.coordinate)
     }
 
+    /// Where the rider is off the line by more than `Way.join` and not yet
+    /// off the way: how far it is, and how far round from the way they are
+    /// going it lies, in degrees — nil where the ride has not gone far
+    /// enough to say which way it is going. Not on a way by train, whose
+    /// rail is no line to ride to.
+    private var join: (metres: Double, turn: Double?)? {
+        guard case .found(let way) = store.goal?.way, way.train == nil, let last = ride.points.last else { return nil }
+        let spot = way.place(of: last.coordinate)
+        guard spot.off > Way.join, spot.off <= Way.astray,
+              let toward = Geo.heading([last, Point(lat: spot.at.latitude, lng: spot.at.longitude, t: 0, acc: 0)], over: 0)
+        else { return nil }
+        return (spot.off, Geo.heading(ride.points).map { Double(toward - $0) })
+    }
+
     private func line(_ recording: Bool) -> String {
         if !recording { return L.t("ridePausedLine") }
         return ride.points.isEmpty ? L.t("rideWaiting") : L.t("rideRecording")
@@ -659,6 +676,38 @@ struct TurnRow: View {
             }
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// In the turn row's place while the rider is beside the way and not on
+/// it: an arrow to the nearest spot on its line, turned from the way the
+/// rider is going, and how far. The owner's word on 2026-11-30, a few dozen
+/// metres off the line at Vabaduse väljak and shown a corner beyond it:
+/// we aren't on the line, maybe it could forward me to it. Past
+/// `Way.astray` it is `LostRow`'s, and a new way. Nothing is said: there is
+/// no recording for it, and the corner is said once the rider is on the
+/// line. Where the ride has not gone far enough to have a heading the arrow
+/// points ahead, and the distance alone says the rest.
+struct JoinRow: View {
+    let metres: Double
+    let turn: Double?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.up")
+                .font(.title2.weight(.bold))
+                .rotationEffect(.degrees(turn ?? 0))
+                .foregroundStyle(Theme.onAccent)
+                .frame(width: 44, height: 44)
+                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(L.distance(metres)).font(.title3.weight(.bold)).monospacedDigit()
+                    .foregroundStyle(Theme.ink)
+                Text(L.t("joinWay")).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

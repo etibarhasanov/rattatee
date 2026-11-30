@@ -647,6 +647,12 @@
     "et": "Teest {dist} eemal",
     "ru": "В {dist} от него"
   },
+  "joinWay": {
+    "az": "Yola qayıt",
+    "en": "Back to the way",
+    "et": "Tagasi teele",
+    "ru": "Вернитесь на путь"
+  },
   "lostRerouting": {
     "az": "Yeni yol axtarılır",
     "en": "Rerouting",

@@ -398,7 +398,10 @@ do and the street it is onto. A rider beside a corner and not yet on the
 line is still shown that corner, until they are further past it than they
 are off the line (`Way.next`): until 2026-11-30 the nearest spot on the
 street after it made the corner done, and the row skipped to the one after
-with the turn still to make. A voice says the same, since the phone is in
+with the turn still to make. Further than 25 m from the line and not yet
+off the way, the row is an arrow to the line instead, turned from the way
+the rider is going, and how far — *Back to the way* (`JoinRow`) — and
+nothing is said. A voice says the same, since the phone is in
 a pocket — "In 200 metres, turn right" about two hundred metres before, and
 "Turn right" at the corner — over music, which is turned down for the
 second it takes, and with the screen locked. A button at the foot of the
