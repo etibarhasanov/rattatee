@@ -12,7 +12,7 @@ import Charts
 ///
 /// What the website has of it is drawn too, where the website will say: a
 /// ride saved signed in is asked for by its id (`Kept`), and its stored line —
-/// the first and last 200 m off, cut where a walk was — is drawn solid over
+/// the first and last 150–300 m off, cut where a walk was — is drawn solid over
 /// the phone's, which goes faint, so the rider sees exactly what was kept. A
 /// ride saved with no account cannot be asked for, by design, and is told
 /// in a sentence how much the website kept, from the answer to its save.

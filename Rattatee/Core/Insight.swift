@@ -12,7 +12,8 @@ import Foundation
 /// in the map app. It is worked out here rather than asked for because most
 /// rides here are saved with no account, and the website answers a ride's
 /// page only to the account it is filed under; and because the phone has the
-/// whole ride, ends and all, where the website keeps it less 200 m at each.
+/// whole ride, ends and all, where the website is sent it less 150–300 m at
+/// each (`Ride.ends`).
 ///
 /// Two differences, both because the phone has more than the website does.
 /// A leg across a gap (`Geo.gap`) or across a stretch Finish set aside as
@@ -135,7 +136,7 @@ struct Insight {
 }
 
 /// What the website keeps of a saved ride, `GET /api/rides/<id>`: its line,
-/// with the first and last 200 m off, and its length. Only its rider's
+/// with the first and last 150–300 m off, and its length. Only its rider's
 /// account can ask, so it is there for a ride saved signed in and nowhere
 /// else; the rest of what that route answers is worked out on the phone
 /// instead (`Insight`).
