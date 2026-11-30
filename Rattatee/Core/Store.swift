@@ -259,8 +259,41 @@ final class Store {
         // Where to? opens on where the rider has been (`Recents`).
         if !demo { Recents.shared.add(spot) }
         guide.forget()
+        askFromHere()
+    }
+
+    /// How long a way waits for the phone to say where it is now before it
+    /// is asked from wherever the phone last said, so a phone with no sky
+    /// still gets a way.
+    static let fixWait: Duration = .seconds(5)
+    /// A way is being asked for: the fix that comes meanwhile asks nothing.
+    @ObservationIgnored private var asking = false
+
+    /// Ask the way on the card from where the phone is now. Where it last
+    /// said is good enough if that was a moment ago or a ride is recording;
+    /// otherwise the way waits for the fix `locate` asks for — the next
+    /// `heard` — or `fixWait`, whichever comes first. One request a place
+    /// chosen, as it always was: whichever comes second finds it asked.
+    private func askFromHere() {
+        // A plan from somewhere else needs nothing of the phone.
+        if goal?.from != nil {
+            Task { await findWay(stale: true) }
+            return
+        }
         recorder.locate()
-        Task { await findWay() }
+        if recorder.fresh {
+            Task { await findWay() }
+        } else {
+            Task {
+                try? await Task.sleep(for: Self.fixWait)
+                await findWay(stale: true)
+            }
+        }
+    }
+
+    /// The phone said where it is: a way still waiting on that is asked now.
+    func heard() async {
+        await findWay()
     }
 
     /// A touch on the map before a ride, or during one: a tap on a place
@@ -292,17 +325,28 @@ final class Store {
         }
     }
 
-    func findWay() async {
-        guard !demo, let goal, goal.way == .looking, let here = recorder.here else { return }
+    func findWay(stale: Bool = false) async {
+        guard !demo, !asking, let goal, goal.way == .looking,
+              let here = goal.from?.coordinate ?? recorder.here,
+              stale || recorder.fresh || goal.from != nil else { return }
+        asking = true
+        defer { asking = false }
         // Chosen while going, the way sets off the way the rider is going,
         // as a new way off the old one does (`reroute`). Standing still,
         // paused or before a ride it is asked with no heading — STANDING,
-        // NOT GOING, below.
-        let heading = Self.going(current, carried: carried) ? Geo.heading(current?.points ?? []) : nil
-        let ways = await Search.ways(from: here, to: goal.spot.coordinate, heading: heading)
-        // Only if it is still the place that was asked about.
+        // NOT GOING, below. A plan from somewhere else is never going.
+        let heading = goal.from == nil && Self.going(current, carried: carried) ? Geo.heading(current?.points ?? []) : nil
+        let ways = await Search.ways(from: here, to: goal.spot.coordinate, heading: heading,
+                                     when: goal.when, signed: !goal.planned)
+        // Only if it is still the place, and the plan, that was asked about.
         // By id: a pin's address may have arrived meanwhile.
         guard self.goal?.spot.id == goal.spot.id else { return }
+        // The plan changed while this was asked: the new one found it
+        // asking and asked nothing, so it is asked now, once this has let go.
+        guard self.goal?.from?.id == goal.from?.id, self.goal?.when == goal.when else {
+            Task { await self.findWay(stale: true) }
+            return
+        }
         guard let first = ways.first else { self.goal?.way = .missing; return }
         self.goal?.ways = ways
         self.goal?.chosen = 0
@@ -319,7 +363,29 @@ final class Store {
         goal.ways = []
         goal.chosen = 0
         self.goal = goal
-        await findWay()
+        askFromHere()
+    }
+
+    /// The card's From and When changed: the way is asked again from there,
+    /// at then — A PLAN FOR LATER in Search.swift. Nil for either is from
+    /// here, or now. Before a ride only; the card is not there during one.
+    func plan(from: Spot?, when: When?) {
+        guard current == nil, var goal else { return }
+        goal.from = from
+        goal.when = when
+        goal.way = .looking
+        goal.ways = []
+        goal.chosen = 0
+        self.goal = goal
+        askFromHere()
+    }
+
+    /// Go on the card. A plan is to look at: Go rides from where the rider
+    /// is, now, so a plan is put back to that and asked again as the ride
+    /// starts, the way a place picked mid-ride is asked.
+    func go() {
+        if goal?.planned == true { plan(from: nil, when: nil) }
+        start()
     }
 
     /// Go by another of the ways on offer: the card's row of them before a

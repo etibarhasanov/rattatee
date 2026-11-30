@@ -303,6 +303,29 @@ each end of the rail, ringed in the rail's darker edge, with the station's
 name beside it, before the ride and during it. A way by train still on
 offer has none (THE STATIONS ARE NAMED, in the same file).
 
+**For later, or from somewhere else.** A train runs to a timetable, and the
+one that matters is often not the one leaving now from where the phone is:
+the rider deciding tonight how to get to Tartu tomorrow wants tomorrow
+morning's, from the station they will set off from. So under the place's
+name the card has two pills, as the website's Directions panel has From and
+When, at the owner's word on 2026-11-29: *From your location*, which opens
+the same search as Where to? titled *From where?* with *Your location* on
+top, and *Leave now*, which opens *When* — Now, Leave at or Arrive by, a day
+of the next fortnight and a time on Tallinn's clock, and *Show departures*.
+Changed, a pill turns the waiting amber and says what it is, *From Balti
+jaam*, *Leave at 07:00 · Tomorrow*, and the ways are asked again with `at`
+and `arrive=1` beside `from`: the website picks the first train that leaves
+after that moment, or the last that still gets there by it. With a time and
+no train the card says so — *No train around that time*, or *No train gets
+there by then* — and to try another time, or ride. A plan is to look at:
+*Go* rides from where the rider is, now, so it puts the card back to that,
+asks again and starts, and every way asked mid-ride is from here and now as
+it always was. A new place picked starts from here and now again. A plan is
+asked without the session cookie, since the website reads a way's `from` as
+where its own account's rider is, for the last-seen pin. One request a
+choice, as a place picked is (A PLAN FOR LATER in `Core/Search.swift`,
+`Views/PlanSheets.swift`).
+
 **Which sign to follow.** The board over a platform and the front of a train
 name where the train is going, not where the rider gets off: the RE33 ridden
 two stops from Balti jaam to Ülemiste says *Narva*. From a station on
@@ -377,10 +400,12 @@ a pocket — "In 200 metres, turn right" about two hundred metres before, and
 second it takes, and with the screen locked. A button at the foot of the
 riding screen, at the end of the radio's row, switches it off and on, and
 the phone remembers: a speaker and *Voice*, or a struck-through speaker and
-*Off*. It is there from the moment somewhere to go is chosen and not
-before, since a ride with nowhere to go hears nothing from it but the
-greeting at Start; until 2026-11-22 it was a small speaker at the end of the
-turn row, where it was easy to miss. The voice is the owner's,
+*Off*. It is always there: beside Start and beside Go before a ride, so
+the voice is set before it begins, and at the foot of every ride, with
+somewhere to go or not — off, not even the greeting at Start is said. Until
+2026-11-29 it showed only once somewhere to go was chosen, and until
+2026-11-22 it was a small speaker at the end of the turn row, where it was
+easy to miss. The voice is the owner's,
 recorded: eighteen phrases in each of the four languages, listed in
 `docs/voice.md`, which is why it says no street names and no distance but
 the one. Russian has been the owner's too since 2026-11-28; until then it
@@ -393,8 +418,8 @@ starts just past one, as the Veerenni path under the railway does. A ride
 with nowhere to go has no row and no voice (`Core/Guide.swift`).
 
 **A radio, under the voice.** At the foot of the riding screen, over Pause
-and Finish, a row says **📻 Play radio** — the whole width with nowhere to
-go, and beside the voice's button where there is somewhere, so the music and
+and Finish, a row says **📻 Play radio**, with the voice's button at its end, so the
+music and
 the voice are two buttons side by side and either can be had without the
 other. A tap plays a station: Raadio
 Tallinn in Estonian and Azerbaijani, Radio Paradise in English and Raadio 4
@@ -800,7 +825,7 @@ repository's `CLAUDE.md` under **What the app reads**.
 | `GET /api/v1/find?q=&near=&limit=` | the search: the website's places and the city's venues, reading `id`, `name`, `address`, `category`, `lat`, `lng` and `map` |
 | `GET /api/v1/geocode?q=&near=` | streets, addresses and districts: `results` with `label`, `where`, `lat`, `lng` |
 | `GET /api/v1/lookup`, `POST /api/v1/lookup` | **Look for it on Google Maps**: `ready`, then `{ q }` answered by `ok`, `why` and `places` in the search's rows. The button goes away on `why: "no-key"` and says it is resting on any other refusal |
-| `GET /api/v1/route?from=&to=&mode=bike` | the way, below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and the old `/api/route` is asked instead, which since 2026-11-21 answers 410 |
+| `GET /api/v1/route?from=&to=&mode=bike` | the way, below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and the old `/api/route` is asked instead, which since 2026-11-21 answers 410. From 2026-11-29, a way planned on the card's From and When is asked from the place chosen, with `at=YYYY-MM-DDTHH:MM` on Tallinn's clock and `arrive=1` for Arrive by, and with no cookie |
 | the way, in either answer | the suggested way: `meters`, `seconds`, `line`, and `others`, up to two more ways in the same three fields — and `ridden: true` on the way people have ridden, which the website puts first and the card names on its button (`style`, a name on every way, was sent for a day from 2026-11-19 and taken back; it is still read, and a word this build does not know is a button with no name); and for each way `steps`, where it turns — `at`, `turn`, `name`, and `exit` on a roundabout. The words of `turn` are `left`, `right`, `keep-left`, `keep-right`, `straight`, `around`, `roundabout`, `arrive` and `tunnel`, where the way goes into one; one the app does not know is left out |
 | `GET /api/v1/me/lists` | the signed-in rider's lists: `lists` with `id`, `title` and `n` |
 | `POST /api/v1/me/lists` | `create` (`title`, answered `id`), `place` (`name`, `address`, `lat`, `lng`, answered `place.id`) and `add` (`id`, `place`), and the errors `signed-out`, `full`, `too-many` and `title` |

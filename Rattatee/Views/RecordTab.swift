@@ -63,9 +63,9 @@ struct RecordTab: View {
         .background(Theme.card.ignoresSafeArea(edges: .bottom))
         .animation(.default, value: store.current?.status)
         .sheet(isPresented: $searching) { SearchSheet() }
-        // The way is asked for from where the phone is, which it may only
-        // say a moment after the place was chosen.
-        .onChange(of: store.recorder.here == nil) { Task { await store.findWay() } }
+        // The way is asked for from where the phone is now, which it may
+        // only say a moment after the place was chosen (`Store.askFromHere`).
+        .onChange(of: store.recorder.hereAt) { Task { await store.heard() } }
         // And asked for before anything is chosen: a pin then has somewhere
         // to draw its way from, and does not wait on the phone's first fix
         // as well as on the website. On a new install this is where iOS asks
@@ -148,8 +148,13 @@ struct ReadyCard: View {
     var body: some View {
         SheetCard {
             // Nothing to read: the map says where, and the button what.
-            Button(L.t("rideStart")) { store.start() }
-                .buttonStyle(.big)
+            // The voice's switch is beside it, so it is set before the
+            // ride begins rather than found once riding (`VoiceButton`).
+            HStack(spacing: 10) {
+                VoiceButton()
+                Button(L.t("rideStart")) { store.start() }
+                    .buttonStyle(.big)
+            }
         }
     }
 }
@@ -177,10 +182,17 @@ struct LocationOffCard: View {
 /// A place — not a street — can also go on one of the rider's lists on the
 /// website, which needs an account: signed in, Add to a list beside Go;
 /// signed out, a line saying so.
+///
+/// Under the name, From and When: where the way sets off and when, for a
+/// rider planning a way by train from somewhere else or for later — A PLAN
+/// FOR LATER in Search.swift. Both read as they are until changed, "From
+/// your location" and "Leave now", and in the waiting amber once they are.
 struct GoalCard: View {
     @Environment(Store.self) private var store
     let goal: Goal
     @State private var listing = false
+    @State private var choosingFrom = false
+    @State private var choosingWhen = false
 
     var body: some View {
         let listable = goal.spot.kind != .street
@@ -189,6 +201,8 @@ struct GoalCard: View {
             // A pin whose street has not come yet has nothing to say here,
             // and no line is better than an empty one.
             if !line.isEmpty { Text(line).font(.subheadline).foregroundStyle(Theme.muted) }
+            PlanRow(goal: goal, from: { choosingFrom = true }, when: { choosingWhen = true })
+                .padding(.top, 10)
             if case .found(let way) = goal.way {
                 WayRow(way: way).padding(.top, 12)
                 // Off the defaults, a line saying whose rules the way is by.
@@ -199,17 +213,46 @@ struct GoalCard: View {
                 }
             }
             if goal.ways.count > 1 { WayChips(goal: goal) }
-            // "No way found" outranks the sign-in line: it is about the ride.
-            Note(text: listable && store.user == nil && goal.way != .missing ? L.t("goalListSignIn") : note)
+            Note(text: note(listable: listable))
                 .padding(.top, 10).padding(.bottom, 14)
             HStack(spacing: 10) {
+                VoiceButton()
                 if listable && store.user != nil {
-                    Button(L.t("goalList")) { listing = true }.buttonStyle(.bigQuiet)
+                    // Three buttons share the row since the voice's joined
+                    // it, and "Siyahıya əlavə et" is longer than the room:
+                    // it shrinks a little rather than being cut off.
+                    Button { listing = true } label: {
+                        Text(L.t("goalList")).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.bigQuiet)
                 }
-                Button(L.t("goalGo")) { store.start() }.buttonStyle(.big)
+                Button(L.t("goalGo")) { store.go() }.buttonStyle(.big)
             }
         }
         .sheet(isPresented: $listing) { ListPicker(spot: goal.spot) }
+        .sheet(isPresented: $choosingFrom) {
+            SearchSheet(from: { spot in store.plan(from: spot, when: goal.when) })
+        }
+        .sheet(isPresented: $choosingWhen) {
+            WhenSheet(when: goal.when) { when in store.plan(from: goal.from, when: when) }
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    /// The line over the buttons, the one that matters most first: no way
+    /// at all — it is about the ride, so it outranks the sign-in line; then,
+    /// with a time chosen, no train at it; then that the way is a plan;
+    /// then the sign-in line; then that the line is a suggestion.
+    private func note(listable: Bool) -> String {
+        if goal.way == .missing { return L.t("goalNoWay") }
+        if case .found = goal.way {
+            if let when = goal.when, !goal.ways.contains(where: { $0.train != nil }) {
+                return when.arrive ? L.t("whenNoTrainBy") : L.t("whenNoTrainAt")
+            }
+            if goal.planned { return L.t("goalPlanNote") }
+        }
+        if listable && store.user == nil { return L.t("goalListSignIn") }
+        return L.t("goalNote")
     }
 
     /// Under the name: where the place is and what kind it is, and, until
@@ -221,9 +264,6 @@ struct GoalCard: View {
         return parts.joined(separator: " · ")
     }
 
-    private var note: String {
-        goal.way == .missing ? L.t("goalNoWay") : L.t("goalNote")
-    }
 }
 
 /// The way chosen, on the card before a ride, as a row the way Google's map
@@ -694,8 +734,7 @@ struct LostRow: View {
 }
 
 /// The foot of the screen while riding: the radio, with the voice's button
-/// at its end where there is somewhere to go, and under them Pause or
-/// Resume, and Finish.
+/// at its end, and under them Pause or Resume, and Finish.
 ///
 /// A build without the radio (`Radio.offered`, so every release for now)
 /// has no row for it. The voice's button moves to the start of the Pause
@@ -710,12 +749,12 @@ struct RecordingCard: View {
             if Radio.offered {
                 HStack(spacing: 10) {
                     RadioRow()
-                    if store.goal != nil { VoiceButton() }
+                    VoiceButton()
                 }
                 .padding(.bottom, 10)
             }
             HStack(spacing: 10) {
-                if !Radio.offered && store.goal != nil { VoiceButton() }
+                if !Radio.offered { VoiceButton() }
                 if ride.status == .recording {
                     Button(L.t("ridePause")) { store.pause() }.buttonStyle(.bigQuiet)
                 } else {
@@ -733,12 +772,18 @@ struct RecordingCard: View {
 /// At the owner's word on 2026-11-22, two buttons at the foot, one for the
 /// music and one for the voice. Until then the voice's switch was a small
 /// speaker at the end of the turn row, up among the numbers, where it was
-/// easy to miss. It is shown only while there is somewhere to go — from
-/// the moment one is chosen, so it does not come and go while a way is
-/// being looked for. With nowhere to go the voice says nothing but the
-/// greeting at Start, and a button that switched nothing would only take
-/// the radio's room. The radio keeps its row and its next and previous: it
-/// is narrower by this square and no more.
+/// easy to miss. The radio keeps its row and its next and previous: it is
+/// narrower by this square and no more.
+///
+/// ALWAYS THERE
+///
+/// Until 2026-11-29 it was shown only while there was somewhere to go, on
+/// the reasoning that with nowhere to go the voice says nothing but the
+/// greeting at Start. The owner's word that day: the voice is to be turned
+/// on or off before a ride starts, and the switch always there. So it is
+/// beside Start, beside Go, and at the foot of every ride, with somewhere
+/// to go or not — off, the greeting is not said either, and a rider who
+/// chooses a place mid-ride has already chosen whether to hear its turns.
 ///
 /// On, the speaker is in the accent and the word is "Voice"; off, both are
 /// muted and the word is "Off". The ground is the quiet one either way: the

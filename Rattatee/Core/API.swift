@@ -63,8 +63,13 @@ enum API {
     }
 
     /// The bytes of a path, or a thrown error for anything but a 2xx.
-    static func data(_ path: String, _ query: [String: String] = [:]) async throws -> Data {
+    ///
+    /// `signed: false` sends it with no cookie, as `post` below does: a way
+    /// planned from somewhere else or for later — A PLAN FOR LATER in
+    /// Search.swift.
+    static func data(_ path: String, _ query: [String: String] = [:], signed: Bool = true) async throws -> Data {
         var request = URLRequest(url: url(path, query))
+        request.httpShouldHandleCookies = signed
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 200
