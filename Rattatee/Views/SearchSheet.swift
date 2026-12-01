@@ -14,9 +14,10 @@ import SwiftUI
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
 /// it answers: its places first, in the order it ranks them, with their
-/// addresses, then streets and districts. From five letters a last row
-/// offers to look on Google Maps, as the website's find bar does, and what
-/// Google answers with goes to the top of the list. Choosing a row closes
+/// addresses, then streets and districts — but for a town or a street by
+/// exactly the name typed, which goes above them all ("Tartu"). From five
+/// letters a last row offers to look on Google Maps, as the website's find
+/// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
 /// the sheet and puts the place on the map with the way there.
 ///
 /// WHAT IS WORKED OUT WHEN
@@ -34,6 +35,10 @@ import SwiftUI
 /// rather than made somewhere to go — nil for Your location. It asks
 /// nothing the search does not, and a start is not a place the rider went,
 /// so it joins no recents.
+///
+/// Under it, **Choose on map**: a pin in the middle of the map, moved under
+/// it, for a start no name or street finds (`MapPicker`). Where to? has no
+/// such row — somewhere to go is a hold on the map itself (`RideMap`).
 struct SearchSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -65,6 +70,8 @@ struct SearchSheet: View {
     /// Whether the search field has the keyboard. Set as the sheet opens,
     /// so there is nothing to tap before typing.
     @State private var typing = false
+    /// Choose on map, pushed over the list (`MapPicker`).
+    @State private var onMap = false
 
     private var q: String { text.trimmingCharacters(in: .whitespaces) }
 
@@ -91,6 +98,14 @@ struct SearchSheet: View {
                         Label(L.t("planFromHereRow"), systemImage: "location.fill")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent)
+                    }
+                    .listRowBackground(Theme.card)
+                }
+                if from != nil && q.isEmpty {
+                    Button { onMap = true } label: {
+                        Label(L.t("mapPickRow"), systemImage: "mappin.and.ellipse")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
                     }
                     .listRowBackground(Theme.card)
                 }
@@ -143,6 +158,9 @@ struct SearchSheet: View {
             .searchable(text: $text, isPresented: $typing, placement: .navigationBarDrawer(displayMode: .always), prompt: from == nil ? L.t("searchPrompt") : L.t("planFromTitle"))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .navigationDestination(isPresented: $onMap) {
+                MapPicker(near: store.recorder.here) { spot in choose(spot) }
+            }
         }
         .task {
             // For how far each row is; nothing is listed by it any more.
@@ -219,7 +237,17 @@ struct SearchSheet: View {
         guard !Task.isCancelled else { return }
         // One of the two answering is an answer; neither is no connection.
         failed = a == nil && b == nil
-        found = (a ?? []) + (b ?? [])
+        // A town, a street or a district by exactly the name typed goes on
+        // top: "Tartu" is the city of Tartu, and not the dozen restaurants
+        // on Tartu maantee the places put first, which once pushed the city
+        // below the keyboard. Not where one of the places has that name —
+        // "Kumu" is the museum the site knows, and the building Photon
+        // knows by it is the same one.
+        let typed = Venues.fold(q)
+        let places = a ?? [], streets = b ?? []
+        let named = places.contains { Venues.fold($0.name) == typed }
+        let exact = named ? [] : streets.filter { Venues.fold($0.name) == typed }
+        found = exact + places + streets.filter { !exact.contains($0) }
         answered = q
     }
 

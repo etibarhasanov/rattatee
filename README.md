@@ -175,7 +175,9 @@ if the phone's is missing or a week old — one request a week a phone, which
 is what lets opening the sheet and the first letters ask the website for
 nothing at all. From the third letter the website's own search is asked and
 replaces those rows when it answers: its places first, then
-streets and districts, each with how far it is. From five letters a last row offers **Look for "…" on
+streets and districts, each with how far it is — but a town, street or
+district by exactly the name typed goes above the places, so *Tartu* is the
+city and not the dozen restaurants on Tartu maantee. From five letters a last row offers **Look for "…" on
 Google Maps**, exactly as the website's find bar does; what Google answers
 with goes to the top of the list, and the website keeps it, so the next
 search — here or on the site — finds it without asking
@@ -310,7 +312,10 @@ morning's, from the station they will set off from. So under the place's
 name the card has two pills, as the website's Directions panel has From and
 When, at the owner's word on 2026-11-29: *From your location*, which opens
 the same search as Where to? titled *From where?* with *Your location* on
-top, and *Leave now*, which opens *When* — Now, Leave at or Arrive by, a day
+top and *Choose on map* under it — the map with a pin held in its middle,
+moved under the pin until it stands on the start, its street from Apple's
+geocoder on the phone and *Set as start* to take it (`Views/MapPicker.swift`)
+— and *Leave now*, which opens *When* — Now, Leave at or Arrive by, a day
 of the next fortnight and a time on Tallinn's clock, and *Show departures*.
 Changed, a pill turns the waiting amber and says what it is, *From Balti
 jaam*, *Leave at 07:00 · Tomorrow*, and the ways are asked again with `at`
