@@ -164,7 +164,7 @@ Three tabs.
 ### Search and go
 
 A ride needs no destination, but it can have one. **Where to?** opens with
-the keyboard up and the last three places the rider chose — kept on the
+the keyboard up and the last eight places the rider chose — kept on the
 phone and nowhere else (`Core/Recents.swift`; swipe one away to forget it)
 — and nothing else. Typing takes those away. One letter or two are answered
 by the phone alone, the rider's own places first and then a copy the phone
