@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Where to? — the search behind the bar on the Record tab.
 ///
-/// It opens with the keyboard up and next to nothing on it: the last three
+/// It opens with the keyboard up and little else on it: the last eight
 /// places the rider chose (`Recents`), and no more than that, the way a map's
 /// search shows what was looked for last and gets out of the way. It opened
 /// on places nearby once, twenty and then five, and a list nobody asked for
