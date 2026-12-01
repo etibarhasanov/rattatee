@@ -14,9 +14,10 @@ import SwiftUI
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
 /// it answers: its places first, in the order it ranks them, with their
-/// addresses, then streets and districts. From five letters a last row
-/// offers to look on Google Maps, as the website's find bar does, and what
-/// Google answers with goes to the top of the list. Choosing a row closes
+/// addresses, then streets and districts — but for a town or a street by
+/// exactly the name typed, which goes above them all ("Tartu"). From five
+/// letters a last row offers to look on Google Maps, as the website's find
+/// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
 /// the sheet and puts the place on the map with the way there.
 ///
 /// WHAT IS WORKED OUT WHEN
@@ -236,7 +237,17 @@ struct SearchSheet: View {
         guard !Task.isCancelled else { return }
         // One of the two answering is an answer; neither is no connection.
         failed = a == nil && b == nil
-        found = (a ?? []) + (b ?? [])
+        // A town, a street or a district by exactly the name typed goes on
+        // top: "Tartu" is the city of Tartu, and not the dozen restaurants
+        // on Tartu maantee the places put first, which once pushed the city
+        // below the keyboard. Not where one of the places has that name —
+        // "Kumu" is the museum the site knows, and the building Photon
+        // knows by it is the same one.
+        let typed = Venues.fold(q)
+        let sitePlaces = a ?? [], roads = b ?? []
+        let named = sitePlaces.contains { Venues.fold($0.name) == typed }
+        let exact = named ? [] : roads.filter { Venues.fold($0.name) == typed }
+        found = exact + sitePlaces + roads.filter { !exact.contains($0) }
         answered = q
     }
 

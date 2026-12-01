@@ -175,7 +175,9 @@ if the phone's is missing or a week old — one request a week a phone, which
 is what lets opening the sheet and the first letters ask the website for
 nothing at all. From the third letter the website's own search is asked and
 replaces those rows when it answers: its places first, then
-streets and districts, each with how far it is. From five letters a last row offers **Look for "…" on
+streets and districts, each with how far it is — but a town, street or
+district by exactly the name typed goes above the places, so *Tartu* is the
+city and not the dozen restaurants on Tartu maantee. From five letters a last row offers **Look for "…" on
 Google Maps**, exactly as the website's find bar does; what Google answers
 with goes to the top of the list, and the website keeps it, so the next
 search — here or on the site — finds it without asking
