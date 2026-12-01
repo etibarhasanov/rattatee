@@ -752,8 +752,12 @@ long, and the speed where it moved.
   gathered into the journeys they were — cut where two are more than two
   minutes apart, and only runs of four points and 300 m, since less is the
   fix jumping — and each goes to `Ride.aside` marked `vehicle` in
-  `Ride.asideKinds`, beside what the coprocessor said was driven. Dashed on
-  the ride's map, where a walk is dotted.
+  `Ride.asideKinds`. Dashed on the ride's map, where a walk is dotted.
+  Until 2026-12-01 what the coprocessor called driving went there too,
+  whatever its speed, and a bike among cars at two red lights lost 500 m
+  of a 1.4 km ride as a car; it is not asked about now, the ride is sent
+  whole, and a car slower than a bike can go is the website's to tell —
+  DRIVING IS NOT ASKED ABOUT in `Core/Motion.swift`.
 - **A stop is where the rider arrived, where they left, and the time
   between.** At Finish, where a run of points stayed within 60 m of its own
   middle for two minutes or more and went at least three times further
@@ -897,7 +901,7 @@ Rattatee/
             LaunchScript.swift  launch arguments, for CI's screenshots
   Core/     API.swift           the one door to the website
             Recorder.swift      Core Location, in the background too
-            Motion.swift        which stretches were walked or driven, asked once at Finish
+            Motion.swift        which stretches were walked, asked once at Finish
             Timeline.swift      the ride part by part: a train carried, a stop settled, what is listed
             Ride.swift          a ride, a point, the sums, and the summary sent with it
             Insight.swift       a ride's kilometres and speeds, and what the website kept of it

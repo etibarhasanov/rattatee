@@ -218,7 +218,7 @@ final class Store {
         radio.begin()
     }
 
-    /// Pause, ask the phone which stretches were walked or driven, leave
+    /// Pause, ask the phone which stretches were walked, leave
     /// them out, and only then show the save card — the question takes a
     /// moment, and the card should not show numbers that are about to change.
     /// With nothing to ask, nothing is set aside and the active time is the
@@ -743,8 +743,7 @@ final class Store {
     /// for the first point ridden after it, as above.
     ///
     /// What is recorded does not change: a slow train is still kept as
-    /// riding, and Finish still sets apart only what was too fast or what
-    /// the coprocessor says was driven.
+    /// riding, and Finish still sets apart only what was too fast.
 
     /// The phone's own speed, from `Recorder.onSpeed`: the slowest a fix
     /// could have been going, in metres a second.

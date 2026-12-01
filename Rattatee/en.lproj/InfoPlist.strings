@@ -4,4 +4,4 @@
 
 /* The question iOS asks at the first Start, for Core/Motion.swift. Restated
    in English as the NSMotionUsageDescription build setting in the project. */
-"NSMotionUsageDescription" = "Rattatee asks the phone, once a ride is finished, which parts of it you walked or went by car, and leaves those out. Only the riding is sent.";
+"NSMotionUsageDescription" = "Rattatee asks the phone, once a ride is finished, which parts of it you walked, and leaves those out. Only the riding is sent.";
