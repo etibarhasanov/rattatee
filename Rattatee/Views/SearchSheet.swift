@@ -34,6 +34,10 @@ import SwiftUI
 /// rather than made somewhere to go — nil for Your location. It asks
 /// nothing the search does not, and a start is not a place the rider went,
 /// so it joins no recents.
+///
+/// Under it, **Choose on map**: a pin in the middle of the map, moved under
+/// it, for a start no name or street finds (`MapPicker`). Where to? has no
+/// such row — somewhere to go is a hold on the map itself (`RideMap`).
 struct SearchSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -65,6 +69,8 @@ struct SearchSheet: View {
     /// Whether the search field has the keyboard. Set as the sheet opens,
     /// so there is nothing to tap before typing.
     @State private var typing = false
+    /// Choose on map, pushed over the list (`MapPicker`).
+    @State private var onMap = false
 
     private var q: String { text.trimmingCharacters(in: .whitespaces) }
 
@@ -91,6 +97,14 @@ struct SearchSheet: View {
                         Label(L.t("planFromHereRow"), systemImage: "location.fill")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent)
+                    }
+                    .listRowBackground(Theme.card)
+                }
+                if from != nil && q.isEmpty {
+                    Button { onMap = true } label: {
+                        Label(L.t("mapPickRow"), systemImage: "mappin.and.ellipse")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
                     }
                     .listRowBackground(Theme.card)
                 }
@@ -143,6 +157,9 @@ struct SearchSheet: View {
             .searchable(text: $text, isPresented: $typing, placement: .navigationBarDrawer(displayMode: .always), prompt: from == nil ? L.t("searchPrompt") : L.t("planFromTitle"))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .navigationDestination(isPresented: $onMap) {
+                MapPicker(near: store.recorder.here) { spot in choose(spot) }
+            }
         }
         .task {
             // For how far each row is; nothing is listed by it any more.
