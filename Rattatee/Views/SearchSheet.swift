@@ -227,10 +227,10 @@ struct SearchSheet: View {
         // "Kumu" is the museum the site knows, and the building Photon
         // knows by it is the same one.
         let typed = Venues.fold(q)
-        let places = a ?? [], streets = b ?? []
-        let named = places.contains { Venues.fold($0.name) == typed }
-        let exact = named ? [] : streets.filter { Venues.fold($0.name) == typed }
-        found = exact + places + streets.filter { !exact.contains($0) }
+        let sitePlaces = a ?? [], roads = b ?? []
+        let named = sitePlaces.contains { Venues.fold($0.name) == typed }
+        let exact = named ? [] : roads.filter { Venues.fold($0.name) == typed }
+        found = exact + sitePlaces + roads.filter { !exact.contains($0) }
         answered = q
     }
 
