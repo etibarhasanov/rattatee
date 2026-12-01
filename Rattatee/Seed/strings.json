@@ -1636,5 +1636,23 @@
     "en": "too short",
     "et": "liiga lühike",
     "ru": "слишком коротко"
+  },
+  "mapPickRow": {
+    "az": "Xəritədə seç",
+    "en": "Choose on map",
+    "et": "Vali kaardil",
+    "ru": "Выбрать на карте"
+  },
+  "mapPickHint": {
+    "az": "Nişanı istədiyin yerə qoymaq üçün xəritəni sürüşdür",
+    "en": "Move the map to put the pin where you want",
+    "et": "Liiguta kaarti, kuni nõel on õiges kohas",
+    "ru": "Двигайте карту, чтобы поставить точку"
+  },
+  "mapPickStart": {
+    "az": "Başlanğıc nöqtəsi et",
+    "en": "Set as start",
+    "et": "Määra alguseks",
+    "ru": "Начать отсюда"
   }
 }
