@@ -37,7 +37,7 @@ with flashcards of the words a restaurant and a menu use, and more besides.
 - **Your rides.** A ride is recorded on your phone and stays there until you
   save it or throw it away, and a saved ride stays in My rides on your phone.
 - **How you moved.** When a ride is finished, the app asks the phone which
-  parts of it you walked or went by car, and leaves those parts out. That
+  parts of it you walked, and leaves those parts out. That
   answer never leaves the phone.
 - **Your settings**, such as language, colours and the voice, and the places
   you last searched for. Deleting the app removes them.
