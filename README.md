@@ -29,6 +29,12 @@ lock the phone, ride, Finish, Save.
 bikes: no recorder, no rides, no figures or pictures of them — the owner's
 word on 2026-11-23. What the app needs of the website is its API, and
 nothing here, in the code or on screen, says the website shows a ride.
+One page is the exception, by the owner's word on 2026-12-01:
+`tallinntastebuds.ee/rattatee` says what the app is and links to the App
+Store, in plain HTML, so that Google and the AI assistants can find it.
+Before it the app's only mention on the site was a pin's label drawn by
+script, which no crawler reads, and a search for the app found nothing. It
+shows no ride, no figures and no recorder.
 
 **It is an interface.** Rattatee has no server and no database of its own.
 It saves through the website's `POST /api/v1/rides`, and signs in with the
