@@ -108,7 +108,9 @@ Three tabs.
   **How far, at the top.** A card over the list adds up the kilometres,
   the rides and the riding time for **Today**, **Week**, **Month** or
   **All**, with a bar a day for the week (`Views/StatsCard.swift`). A week
-  starts on Monday and a month on its 1st, in the phone's time zone. Saved
+  starts on Monday and a month on its 1st, in the phone's time zone.
+  Under the picker, the day, week or month shown sits between two arrows,
+  to go back to an earlier one and forward again as far as now. Saved
   and waiting rides count; a ride Not kept does not. Today, Week and Month
   are added up on the phone from the rides already there, so they ask the
   website for nothing and work with no signal — the server could not say
