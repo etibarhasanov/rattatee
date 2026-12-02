@@ -548,6 +548,20 @@ enum Search {
     /// the fewest before Google is offered, the website's five.
     static let shortest = 3
     static let googleFrom = 5
+    /// The most rows Where to? lists, at the owner's word on 2026-12-02:
+    /// "kopli" listed every restaurant on Kopli street before anything
+    /// called Kopli, and a list past the keyboard is not read.
+    static let most = 7
+
+    /// Whether a row's name holds every word typed, folded as the website
+    /// folds its roll. The website's search finds a place by its address,
+    /// its kind and its kitchen as well, which is right for its find bar and
+    /// wrong for somewhere to ride to: Where to? lists what is called what
+    /// was typed, and nothing else.
+    static func named(_ spot: Spot, _ q: String) -> Bool {
+        let name = Venues.fold(spot.name)
+        return Venues.fold(q).split(separator: " ").allSatisfy { name.contains($0) }
+    }
 
     struct Failed: Error {}
 
@@ -568,9 +582,11 @@ enum Search {
     }
 
     /// The website's places for these letters, nearest first where it knows
-    /// where the rider is.
+    /// where the rider is. Twenty, though `most` are listed: the sheet keeps
+    /// only those named what was typed, and the website searches a copy in
+    /// memory, so a longer answer reads no rows.
     static func places(_ q: String, near: CLLocationCoordinate2D?) async throws -> [Spot] {
-        var query = ["q": q, "limit": "12"]
+        var query = ["q": q, "limit": "20"]
         if let near { query["near"] = "\(Geo.round5(near.latitude)),\(Geo.round5(near.longitude))" }
         guard let list = try await rows("api/places", query) as? [[String: Any]] else { throw Failed() }
         return list.compactMap { spot($0) }

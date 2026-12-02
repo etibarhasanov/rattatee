@@ -13,8 +13,10 @@ import SwiftUI
 /// phone alone, out of its copy of the website's places (`Venues`), the
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
-/// it answers: its places first, in the order it ranks them, with their
-/// addresses, then streets and districts — but for a town or a street by
+/// it answers: those of its places named what was typed — not those on a
+/// street of that name — first, in the order it ranks them, with their
+/// addresses, then streets and districts by that name, seven rows at the
+/// most (`Search.most`) — but for a town or a street by
 /// exactly the name typed, which goes above them all ("Tartu"). From five
 /// letters a last row offers to look on Google Maps, as the website's find
 /// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
@@ -84,7 +86,7 @@ struct SearchSheet: View {
     /// is not asked because there are too few letters.
     private var rows: [Spot] {
         if q.isEmpty { return [] }
-        return siteAnswered ? found : local
+        return Array((siteAnswered ? found : local).prefix(Search.most))
     }
 
     /// Whether the website is being asked about these letters at all.
@@ -244,7 +246,9 @@ struct SearchSheet: View {
         // "Kumu" is the museum the site knows, and the building Photon
         // knows by it is the same one.
         let typed = Venues.fold(q)
-        let sitePlaces = a ?? [], roads = b ?? []
+        // By name alone (`Search.named`): not the places on a street called
+        // what was typed, nor a place by its kind.
+        let sitePlaces = (a ?? []).filter { Search.named($0, q) }, roads = (b ?? []).filter { Search.named($0, q) }
         let named = sitePlaces.contains { Venues.fold($0.name) == typed }
         let exact = named ? [] : roads.filter { Venues.fold($0.name) == typed }
         found = exact + sitePlaces + roads.filter { !exact.contains($0) }
