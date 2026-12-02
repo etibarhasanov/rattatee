@@ -589,14 +589,10 @@ choice is over and the way is followed as any way is. Ways by train are not
 offered here: a station is not something to turn towards mid-ride unasked
 (`Store.pick`, `Views/RecordTab.swift`'s `WayChips`).
 
-**Add to a list.** Signed in, the card of somewhere to go has **Add to a
-list** beside Go: the rider's lists on the website, a press each, and a new
-one made on the spot. A place the website does not have — one only Apple's
-map names, or a pin — goes on as the rider's own place, under a name they
-can change, which the website keeps for their lists alone. The lists are
-kept on the phone as last read, and an add with no signal waits on the
-phone and goes when the rides go (`Core/Lists.swift`). Signed out, the card
-says an account is what this needs.
+**No lists.** The card of somewhere to go had **Add to a list** beside Go,
+putting the place on one of the rider's lists on the website, until the
+owner took it out on 2026-12-02: the app is for riding, and the lists are
+the website's. The app asks nothing of `/api/v1/me/lists` since.
 
 Streets, addresses and Google need a connection, and the search says there
 is none only when the phone's copy has nothing for the letters either.
@@ -855,8 +851,6 @@ repository's `CLAUDE.md` under **What the app reads**.
 | `GET /api/v1/lookup`, `POST /api/v1/lookup` | **Look for it on Google Maps**: `ready`, then `{ q }` answered by `ok`, `why` and `places` in the search's rows. The button goes away on `why: "no-key"` and says it is resting on any other refusal |
 | `GET /api/v1/route?from=&to=&mode=bike` | the way, below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and the old `/api/route` is asked instead, which since 2026-11-21 answers 410. From 2026-11-29, a way planned on the card's From and When is asked from the place chosen, with `at=YYYY-MM-DDTHH:MM` on Tallinn's clock and `arrive=1` for Arrive by, and with no cookie |
 | the way, in either answer | the suggested way: `meters`, `seconds`, `line`, and `others`, up to two more ways in the same three fields — and `ridden: true` on the way people have ridden, which the website puts first and the card names on its button (`style`, a name on every way, was sent for a day from 2026-11-19 and taken back; it is still read, and a word this build does not know is a button with no name); and for each way `steps`, where it turns — `at`, `turn`, `name`, and `exit` on a roundabout. The words of `turn` are `left`, `right`, `keep-left`, `keep-right`, `straight`, `around`, `roundabout`, `arrive` and `tunnel`, where the way goes into one; one the app does not know is left out |
-| `GET /api/v1/me/lists` | the signed-in rider's lists: `lists` with `id`, `title` and `n` |
-| `POST /api/v1/me/lists` | `create` (`title`, answered `id`), `place` (`name`, `address`, `lat`, `lng`, answered `place.id`) and `add` (`id`, `place`), and the errors `signed-out`, `full`, `too-many` and `title` |
 | `GET /api/v1/account` | who the session is, and `appGoogle` / `appApple`, which draw the two sign-in buttons |
 | `POST /api/v1/account` | `create` and `login` with `username` and `password`, answered with `user` or the errors `taken`, `username`, `password`, `no-match` and `slow-down`; `ticket`, `logout`, `delete` |
 | `GET /api/google?app=<challenge>` | the Google round trip, ending at `tallinntastebuds://signin` |
@@ -917,7 +911,6 @@ Rattatee/
             Radio.swift         the radio on a ride, and going under that voice
             Venues.swift        the places kept on the phone, a name and a pin each
             Recents.swift       where the rider has gone before, newest first
-            Lists.swift         the rider's lists, and adds waiting for signal
             Account.swift       signing in and out
             SocialSignIn.swift  Google and Apple
             Disk.swift          the ride files, and where the other copies live
@@ -925,7 +918,6 @@ Rattatee/
   Views/    RecordTab.swift     Where to?, Ready, Recording, Paused
             RideMap.swift       the map, its lines, its taps and holds, and the bike paths
             SearchSheet.swift   Where to?
-            ListPicker.swift    Add to a list
             RadioRow.swift      the radio's row while riding, and the list of stations
             FinishCards.swift   Save, Too short, and what came of it
             RidesTab.swift      My rides

@@ -37,10 +37,10 @@ enum API {
     /// map app's `API.versioned()` is the same function.
     static let version = "v1"
 
-    /// The two routes whose v1 name is not their old one, because the
-    /// website's public reads hold `places` and `lists` under `/api/v1/`:
-    /// the city search is `find`, and your own lists are `me/lists`.
-    private static let renamed = ["places": "find", "lists": "me/lists"]
+    /// The route whose v1 name is not its old one, because the website's
+    /// public reads hold `places` under `/api/v1/`: the city search is
+    /// `find`. (`lists` was `me/lists`, until Add to a list came out.)
+    private static let renamed = ["places": "find"]
 
     /// `api/<route>` as the code writes it, at this build's version:
     /// `api/rides` is `api/v1/rides`, `api/places` is `api/v1/find`. A path

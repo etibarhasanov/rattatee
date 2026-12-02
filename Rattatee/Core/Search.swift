@@ -32,11 +32,6 @@ struct Spot: Identifiable, Equatable, Codable {
     let kind: Kind
 
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lng) }
-
-    /// On the website's roll under this id — the map's own places, the
-    /// export and what Google has answered — so a list can take it as it is.
-    /// The rest have to be added as somebody's own place first.
-    var onRoll: Bool { [.mine, .place, .google].contains(kind) }
 }
 
 /// Which way a way bends at a corner: the website's own nine words, under

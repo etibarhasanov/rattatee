@@ -179,9 +179,8 @@ struct LocationOffCard: View {
 /// Start. The way is a suggestion and says so; what is recorded is where
 /// the rider really went.
 ///
-/// A place — not a street — can also go on one of the rider's lists on the
-/// website, which needs an account: signed in, Add to a list beside Go;
-/// signed out, a line saying so.
+/// Add to a list sat beside Go until 2026-12-02, when the owner took it
+/// out: the app is for riding, and the lists are the website's.
 ///
 /// Under the name, From and When: where the way sets off and when, for a
 /// rider planning a way by train from somewhere else or for later — A PLAN
@@ -190,12 +189,10 @@ struct LocationOffCard: View {
 struct GoalCard: View {
     @Environment(Store.self) private var store
     let goal: Goal
-    @State private var listing = false
     @State private var choosingFrom = false
     @State private var choosingWhen = false
 
     var body: some View {
-        let listable = goal.spot.kind != .street
         SheetCard {
             Text(goal.spot.name).font(.title2.bold()).foregroundStyle(Theme.ink).lineLimit(2)
             // A pin whose street has not come yet has nothing to say here,
@@ -213,23 +210,13 @@ struct GoalCard: View {
                 }
             }
             if goal.ways.count > 1 { WayChips(goal: goal) }
-            Note(text: note(listable: listable))
+            Note(text: note)
                 .padding(.top, 10).padding(.bottom, 14)
             HStack(spacing: 10) {
                 VoiceButton()
-                if listable && store.user != nil {
-                    // Three buttons share the row since the voice's joined
-                    // it, and "Siyahıya əlavə et" is longer than the room:
-                    // it shrinks a little rather than being cut off.
-                    Button { listing = true } label: {
-                        Text(L.t("goalList")).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
-                    }
-                    .buttonStyle(.bigQuiet)
-                }
                 Button(L.t("goalGo")) { store.go() }.buttonStyle(.big)
             }
         }
-        .sheet(isPresented: $listing) { ListPicker(spot: goal.spot) }
         .sheet(isPresented: $choosingFrom) {
             SearchSheet(from: { spot in store.plan(from: spot, when: goal.when) })
         }
@@ -243,7 +230,7 @@ struct GoalCard: View {
     /// at all — it is about the ride, so it outranks the sign-in line; then,
     /// with a time chosen, no train at it; then that the way is a plan;
     /// then the sign-in line; then that the line is a suggestion.
-    private func note(listable: Bool) -> String {
+    private var note: String {
         if goal.way == .missing { return L.t("goalNoWay") }
         if case .found = goal.way {
             if let when = goal.when, !goal.ways.contains(where: { $0.train != nil }) {
@@ -251,7 +238,6 @@ struct GoalCard: View {
             }
             if goal.planned { return L.t("goalPlanNote") }
         }
-        if listable && store.user == nil { return L.t("goalListSignIn") }
         return L.t("goalNote")
     }
 
