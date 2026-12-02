@@ -71,10 +71,13 @@ Three tabs.
     pill while it does.
 
     **The map is close, and opened it is back on the rider.** Setting off
-    — Start, Go, Resume, Keep riding — glides the map to the rider with
-    half a kilometre of street across the screen, as Waze and Google's map
-    do, where until 2026-11-28 it was left as near as it happened to be and
-    Start moved nothing. Dragged or pinched, the map stays as the
+    — Start, Go, Resume, Keep riding — glides the map to the rider as Waze
+    and Google's map do: a quarter of a kilometre of street across the
+    screen, tilted towards the horizon and turned with the phone, so the
+    way ahead is up the screen. Until 2026-11-28 it was left as near as it
+    happened to be and Start moved nothing, and until 2026-12-02 it was
+    half a kilometre across, flat and north up. Paused or finished, the
+    map is laid flat and north up again. Dragged or pinched, the map stays as the
     rider put it; and each time the phone is opened mid-ride — unlocked, or
     the app brought back to the front — it is close on the rider again, at
     once, where before a thumb on the map had stopped it following for the
@@ -624,8 +627,10 @@ The pictures come from OpenStreetMap France's servers, not from the website,
 so they read nothing from its database. They are asked only while the
 button is on, only for what is on the screen, never from zoomed out further
 than a district, two at a time, and once: 64 MB of them are kept on the
-phone. A screen is about a dozen; riding with the map following, some two
-hundred an hour the first time along a street and none the second.
+phone. A screen is about a dozen; riding with the map following, some four
+hundred an hour the first time along a street — the riding view has been
+a navigation app's close, tilted view since 2026-12-02 — and none the
+second.
 `BikePaths` in `Views/RideMap.swift` says the rest. While they show, the map
 says whose they are: *© OpenStreetMap · CyclOSM · OSM France*.
 
