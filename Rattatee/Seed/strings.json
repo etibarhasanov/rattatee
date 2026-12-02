@@ -1540,5 +1540,23 @@
     "en": "Set as start",
     "et": "Määra alguseks",
     "ru": "Начать отсюда"
+  },
+  "statsNonePast": {
+    "az": "Gediş yoxdur",
+    "en": "No rides",
+    "et": "Sõite pole",
+    "ru": "Поездок нет"
+  },
+  "statsEarlier": {
+    "az": "Əvvəlki",
+    "en": "Earlier",
+    "et": "Varasem",
+    "ru": "Раньше"
+  },
+  "statsLater": {
+    "az": "Sonrakı",
+    "en": "Later",
+    "et": "Hilisem",
+    "ru": "Позже"
   }
 }
