@@ -132,7 +132,14 @@ Three tabs.
   spent standing; the **area** the ride went round — the points on the
   outside joined up and what they enclose measured, shaded on the whole
   ride's map, worked out on the phone and asked of nobody
-  (`Core/Area.swift`, since 2026-12-02); the speed along the way as a line; and each kilometre's
+  (`Core/Area.swift`, since 2026-12-02); and, on the most recent ride
+  only, **Share ride** — a button under the map and the share icon at the
+  top — which opens four pictures of it to swipe between, colour, dark, a
+  see-through sticker for a story and one over a map, each with the bike
+  off the icon and the name, and no link. They show the ride with the
+  same 150–300 m cut off its ends that the website is sent, so no picture
+  shows a door; **Save to Photos** adds one, and **Share…** hands it to the
+  phone's own menu (`Views/ShareRide.swift`, since 2026-12-02); the speed along the way as a line; and each kilometre's
   time, with a bar for its speed and the fastest one in full colour. The
   map on the page stays still, so a thumb on it scrolls the page; a tap
   opens it over the whole screen, where it moves and zooms like any map,

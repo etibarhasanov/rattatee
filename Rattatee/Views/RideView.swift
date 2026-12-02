@@ -48,6 +48,8 @@ struct RideView: View {
 
     @State private var kept: Kept?
     @State private var removing = false
+    /// The share screen (`ShareRide.swift`), from either of its buttons.
+    @State private var sharing = false
     /// The map open over the whole screen. CI's `-kMap YES` starts with it
     /// open, so it can be photographed.
     @State private var mapping: Bool = {
@@ -79,6 +81,17 @@ struct RideView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let ride, shareable(ride) != nil {
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(L.t("rideShare"))
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            if let ride, let points = shareable(ride) { ShareRideSheet(ride: ride, points: points) }
+        }
         .task(id: ride?.serverId) {
             if let ride, !store.demo, store.user != nil { kept = await Kept.of(ride) }
         }
@@ -106,6 +119,12 @@ struct RideView: View {
                 map(ride, line: line, stops: stops, part: nil, frame: whole, height: 260)
                 if let note = mapNote(ride) {
                     Note(text: note).padding(.top, -4)
+                }
+                if shareable(ride) != nil {
+                    Button { sharing = true } label: {
+                        Label(L.t("rideShare"), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.big)
                 }
 
                 VStack(alignment: .leading, spacing: 0) {
@@ -184,6 +203,18 @@ struct RideView: View {
             RideMapCover(ride: ride, line: line, stops: stops, whole: whole,
                          part: mapPart.flatMap { parts.indices.contains($0) ? parts[$0] : nil })
         }
+    }
+
+    /// The points a shared picture shows, or nil where this ride has no
+    /// share buttons: only the most recent ride that is done with — not one
+    /// recording or waiting at Finish — has them, the owner's word of
+    /// 2026-12-02, and only with something left once its ends are cut
+    /// (`Geo.trim`), with the cut it was sent with or the most there is.
+    private func shareable(_ ride: Ride) -> [Point]? {
+        let open: [Ride.Status] = [.recording, .paused, .finished]
+        guard store.rides.first(where: { !open.contains($0.status) })?.id == ride.id else { return nil }
+        let points = Geo.trim(ride.points, ends: ride.ends ?? [Geo.endsMax, Geo.endsMax])
+        return points.count > 1 ? points : nil
     }
 
     private func heading(_ text: String) -> some View {

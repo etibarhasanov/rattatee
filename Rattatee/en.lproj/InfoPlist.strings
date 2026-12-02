@@ -5,3 +5,8 @@
 /* The question iOS asks at the first Start, for Core/Motion.swift. Restated
    in English as the NSMotionUsageDescription build setting in the project. */
 "NSMotionUsageDescription" = "Rattatee asks the phone, once a ride is finished, which parts of it you walked, and leaves those out. Only the riding is sent.";
+
+/* The question iOS asks the first time Save to Photos is pressed on the
+   share screen, for Views/ShareRide.swift. Restated in English as the
+   NSPhotoLibraryAddUsageDescription build setting in the project. */
+"NSPhotoLibraryAddUsageDescription" = "Rattatee saves the picture of a ride you chose to share into your photos. It never reads your photos.";

@@ -1,6 +1,6 @@
 # Rattatee privacy policy
 
-*Last updated 27 November 2026.*
+*Last updated 2 December 2026.*
 
 **On this page:**
 [What this project is for](#what-this-project-is-for) ·
@@ -41,6 +41,11 @@ with flashcards of the words a restaurant and a menu use, and more besides.
   answer never leaves the phone.
 - **Your settings**, such as language, colours and the voice, and the places
   you last searched for. Deleting the app removes them.
+- **Pictures of a ride you share.** Share ride draws the picture on your
+  phone and hands it to the app you pick; Rattatee sends it nowhere itself.
+  The picture leaves out the first and last 150–300 m of the ride, so it
+  does not show where you set off or arrived. Save to Photos asks once to
+  add pictures to your library, and the app never reads your photos.
 
 ## Location
 
