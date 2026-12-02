@@ -548,6 +548,25 @@ enum Search {
     /// the fewest before Google is offered, the website's five.
     static let shortest = 3
     static let googleFrom = 5
+    /// The most rows Where to? lists, at the owner's word on 2026-12-02:
+    /// "kopli" listed every restaurant on Kopli street before anything
+    /// called Kopli, and a list past the keyboard is not read.
+    static let most = 7
+
+    /// How a row's name matches what was typed, folded as the website folds
+    /// its roll: 0 the name exactly, 1 a name starting with it, and nil for
+    /// any other — a name that only holds it somewhere is not listed. The
+    /// owner's rule on 2026-12-02: "kopli" is the places and the streets
+    /// whose names start with those letters — Kopli, Kopli Köök, Kopli
+    /// liinid — and not the restaurants whose address is on Kopli street,
+    /// which the website's search finds, as it finds a place by its kind
+    /// and its kitchen: right for its find bar, and wrong for somewhere to
+    /// ride to.
+    static func rank(_ spot: Spot, _ q: String) -> Int? {
+        let name = Venues.fold(spot.name), typed = Venues.fold(q)
+        guard !typed.isEmpty, name.hasPrefix(typed) else { return nil }
+        return name == typed ? 0 : 1
+    }
 
     struct Failed: Error {}
 
@@ -568,9 +587,11 @@ enum Search {
     }
 
     /// The website's places for these letters, nearest first where it knows
-    /// where the rider is.
+    /// where the rider is. Twenty, though `most` are listed: the sheet keeps
+    /// only those named what was typed, and the website searches a copy in
+    /// memory, so a longer answer reads no rows.
     static func places(_ q: String, near: CLLocationCoordinate2D?) async throws -> [Spot] {
-        var query = ["q": q, "limit": "12"]
+        var query = ["q": q, "limit": "20"]
         if let near { query["near"] = "\(Geo.round5(near.latitude)),\(Geo.round5(near.longitude))" }
         guard let list = try await rows("api/places", query) as? [[String: Any]] else { throw Failed() }
         return list.compactMap { spot($0) }
