@@ -13,10 +13,10 @@ import SwiftUI
 /// phone alone, out of its copy of the website's places (`Venues`), the
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
-/// it answers: its places, streets and districts named what was typed —
-/// not those on a street of that name — in order of how well the name
-/// matches (`Search.rank`), the name exactly first ("Tartu" is the city),
-/// with their addresses, and seven rows at the most (`Search.most`). From five
+/// it answers: its places, streets and districts whose names start with
+/// what was typed — not those on a street of that name — the name exactly
+/// first (`Search.rank`: "Tartu" is the city), with their addresses, and
+/// seven rows at the most (`Search.most`). From five
 /// letters a last row offers to look on Google Maps, as the website's find
 /// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
 /// the sheet and puts the place on the map with the way there.
@@ -192,11 +192,13 @@ struct SearchSheet: View {
     }
 
     /// The phone's answer to these letters: the rider's own places first,
-    /// then its copy of the website's.
+    /// then its copy of the website's — by the same rule as the website's
+    /// rows (`Search.rank`), so a row does not show for a moment and go.
     private func phone(_ q: String) -> [Spot] {
-        let own = Recents.shared.matching(q)
+        let own = Recents.shared.matching(q).filter { Search.rank($0, q) != nil }
         let known = Set(own.map(\.id))
-        return own + Venues.shared.matching(q, near: store.recorder.here).filter { !known.contains($0.id) }
+        return own + Venues.shared.matching(q, near: store.recorder.here)
+            .filter { !known.contains($0.id) && Search.rank($0, q) != nil }
     }
 
     private func forget(_ spot: Spot) {
@@ -238,11 +240,11 @@ struct SearchSheet: View {
         guard !Task.isCancelled else { return }
         // One of the two answering is an answer; neither is no connection.
         failed = a == nil && b == nil
-        // By name alone, and in order of how well the name matches
-        // (`Search.rank`): not the places on a street called what was
+        // Only names that start with what was typed, the name exactly
+        // first (`Search.rank`): not the places on a street called what was
         // typed, nor a place by its kind. So "Tartu" is the city of Tartu,
         // and not the dozen restaurants on Tartu maantee, which once pushed
-        // the city below the keyboard; and "kopli" is Kopli before Kopli
+        // the city below the keyboard; and "kopli" is Kopli, then Kopli
         // Köök. Within a rank the website's places come before its streets,
         // each in the website's order: "Kumu" is the museum the site knows
         // before the building Photon knows by the same name.

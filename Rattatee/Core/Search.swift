@@ -553,21 +553,19 @@ enum Search {
     /// called Kopli, and a list past the keyboard is not read.
     static let most = 7
 
-    /// How well a row's name matches what was typed, folded as the website
-    /// folds its roll: 0 the name exactly, 1 a name starting with it, 2 a
-    /// word in the name starting with it, 3 every word typed somewhere in
-    /// the name — and nil where the name does not hold them all. The
-    /// website's search finds a place by its address, its kind and its
-    /// kitchen as well, which is right for its find bar and wrong for
-    /// somewhere to ride to: Where to? lists what is called what was typed,
-    /// and nothing else, the best named first.
+    /// How a row's name matches what was typed, folded as the website folds
+    /// its roll: 0 the name exactly, 1 a name starting with it, and nil for
+    /// any other — a name that only holds it somewhere is not listed. The
+    /// owner's rule on 2026-12-02: "kopli" is the places and the streets
+    /// whose names start with those letters — Kopli, Kopli Köök, Kopli
+    /// liinid — and not the restaurants whose address is on Kopli street,
+    /// which the website's search finds, as it finds a place by its kind
+    /// and its kitchen: right for its find bar, and wrong for somewhere to
+    /// ride to.
     static func rank(_ spot: Spot, _ q: String) -> Int? {
         let name = Venues.fold(spot.name), typed = Venues.fold(q)
-        guard !typed.isEmpty, typed.split(separator: " ").allSatisfy({ name.contains($0) }) else { return nil }
-        if name == typed { return 0 }
-        if name.hasPrefix(typed) { return 1 }
-        if name.contains(" " + typed) { return 2 }
-        return 3
+        guard !typed.isEmpty, name.hasPrefix(typed) else { return nil }
+        return name == typed ? 0 : 1
     }
 
     struct Failed: Error {}

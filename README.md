@@ -181,12 +181,13 @@ if the phone's is missing or a week old — one request a week a phone, which
 is what lets opening the sheet and the first letters ask the website for
 nothing at all. From the third letter the website's own search is asked and
 replaces those rows when it answers: its places, streets and districts
-*named* what was typed, each with how far it is, seven rows at the most, in
-order of how well the name matches — exactly the name first, then a name
-starting with it, then a word in it starting with it — so *Tartu* is the
-city and not the dozen restaurants on Tartu maantee. The website's search
-also finds a place by its address and its kind, and *kopli* listed every
-restaurant on Kopli street before Kopli itself; here those are left out.
+whose *names start with* what was typed, each with how far it is, seven rows
+at the most, exactly the name first — so *Tartu* is the city and not the
+dozen restaurants on Tartu maantee. The website's search also finds a place
+by its address and its kind, and *kopli* listed every restaurant on Kopli
+street before Kopli itself; here those are left out, and so is a name that
+only holds the letters further in. The phone's own rows follow the same
+rule.
 From five letters a last row offers **Look for "…" on
 Google Maps**, exactly as the website's find bar does; what Google answers
 with goes to the top of the list, and the website keeps it, so the next
