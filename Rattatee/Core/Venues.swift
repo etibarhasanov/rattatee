@@ -152,7 +152,9 @@ final class Venues {
 
     /// Lower case, no accents, anything that is not a letter or a digit a
     /// space: "Põhjala Tap Room" and "pohjala-tap" meet in the middle.
-    static func fold(_ text: String) -> String {
+    /// `nonisolated` because it touches nothing of the roll, and
+    /// `Search.rank` folds off the main actor.
+    nonisolated static func fold(_ text: String) -> String {
         let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
         let spaced = String(plain.map { $0.isLetter || $0.isNumber ? $0 : " " })
         return spaced.split(separator: " ").joined(separator: " ")
