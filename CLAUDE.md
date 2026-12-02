@@ -35,9 +35,9 @@ designed with its frequency in mind before it is written:
 1. **Say how often it runs.** Per ride, per foreground, per network change,
    per keystroke, per minute while riding — and multiply by a thousand
    riders.
-2. **Nothing retries without a wait that grows.** A waiting ride or list add
-   that fails is put off by `Store.retryWait`, a minute doubling to six
-   hours — A RIDE THAT FAILS WAITS LONGER EACH TIME in `Core/Store.swift`.
+2. **Nothing retries without a wait that grows.** A waiting ride that
+   fails is put off by `Store.retryWait`, a minute doubling to six hours —
+   A RIDE THAT FAILS WAITS LONGER EACH TIME in `Core/Store.swift`.
    The app coming to the front and the network coming back happen many times
    a day; before that wait, each sent every waiting ride again. Save, Try now
    and signing in are a person asking and go past it, never past `often`.

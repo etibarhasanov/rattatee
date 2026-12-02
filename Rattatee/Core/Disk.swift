@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the phone keeps between launches: every ride, one JSON file each,
-/// in Application Support under `rides/`, and beside it the places and lists
-/// the app keeps a copy of.
+/// in Application Support under `rides/`, and beside it the places the app
+/// keeps a copy of.
 ///
 /// A ride is written here while it is being recorded — every few points and
 /// at every pause — and stays until it is removed by hand, so a ride the
@@ -12,7 +12,7 @@ import Foundation
 enum Disk {
     /// Application Support, made if it is not there yet — which it is not on
     /// a phone that has never recorded a ride. The copy of the places
-    /// (`Venues`) and the lists (`ListBook`) are kept here, beside `rides/`.
+    /// (`Venues`) is kept here, beside `rides/`.
     static var support: URL {
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         if !FileManager.default.fileExists(atPath: root.path) {

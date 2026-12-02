@@ -1112,9 +1112,6 @@ final class Store {
             sendingId = next.id
             await send(next.id)
         }
-        // Then any place waiting to go on a list, after the rides: a ride is
-        // what the app is for.
-        await ListBook.shared.sendWaiting(now: now)
     }
 
     private func canSend(_ ride: Ride, now: Bool) -> Bool {
