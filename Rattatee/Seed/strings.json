@@ -929,6 +929,54 @@
     "et": "1 sõit ootab saatmist. See läheb ise teele, kui ühendus on olemas.",
     "ru": "1 поездка ждёт отправки. Она уйдёт сама, когда появится связь."
   },
+  "rideShare": {
+    "az": "Gedişi paylaş",
+    "en": "Share ride",
+    "et": "Jaga sõitu",
+    "ru": "Поделиться поездкой"
+  },
+  "rideShareFailed": {
+    "az": "Saxlamaq olmadı — Ayarlarda Rattatee-yə şəkil əlavə etməyə icazə ver.",
+    "en": "Could not save — allow Rattatee to add photos in Settings.",
+    "et": "Ei saanud salvestada — luba Rattateel seadetes fotosid lisada.",
+    "ru": "Не удалось сохранить — разрешите Rattatee добавлять фото в Настройках."
+  },
+  "rideShareKm": {
+    "az": "kilometr sürüldü",
+    "en": "kilometres ridden",
+    "et": "läbitud kilomeetrit",
+    "ru": "километров проехано"
+  },
+  "rideShareMessage": {
+    "az": "Rattatee ilə gedişim",
+    "en": "My ride with Rattatee",
+    "et": "Minu sõit Rattateega",
+    "ru": "Моя поездка с Rattatee"
+  },
+  "rideShareSave": {
+    "az": "Şəkillərə saxla",
+    "en": "Save to Photos",
+    "et": "Salvesta fotodesse",
+    "ru": "Сохранить в Фото"
+  },
+  "rideShareSaved": {
+    "az": "Saxlanıldı",
+    "en": "Saved",
+    "et": "Salvestatud",
+    "ru": "Сохранено"
+  },
+  "rideShareSend": {
+    "az": "Paylaş…",
+    "en": "Share…",
+    "et": "Jaga…",
+    "ru": "Поделиться…"
+  },
+  "rideShareSwipe": {
+    "az": "Başqa görünüş üçün sürüşdür",
+    "en": "Swipe for another style",
+    "et": "Libista, et valida teine kujundus",
+    "ru": "Листайте, чтобы выбрать другой вид"
+  },
   "searchKindApple": {
     "az": "Apple Xəritələr",
     "en": "Apple Maps",
@@ -1018,6 +1066,12 @@
     "en": "active time",
     "et": "aktiivne aeg",
     "ru": "активное время"
+  },
+  "statArea": {
+    "az": "sahə",
+    "en": "area",
+    "et": "pindala",
+    "ru": "площадь"
   },
   "statAverage": {
     "az": "orta",

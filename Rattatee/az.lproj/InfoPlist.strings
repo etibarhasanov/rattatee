@@ -1,2 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "Rattatee gediş zamanı velosipedlə getdiyin yolu yazır, ekran kilidli və telefon cibdə olanda da. Sürmədiyin vaxt heç nə yazılmır.";
 "NSMotionUsageDescription" = "Gediş bitəndə Rattatee telefondan onun hansı hissələrini piyada keçdiyini soruşur və onları çıxarır. Yalnız velosiped sürüşü göndərilir.";
+
+"NSPhotoLibraryAddUsageDescription" = "Rattatee paylaşmaq üçün seçdiyin gedişin şəklini şəkillərinə yazır. Şəkillərini heç vaxt oxumur.";
