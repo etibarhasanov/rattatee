@@ -13,11 +13,10 @@ import SwiftUI
 /// phone alone, out of its copy of the website's places (`Venues`), the
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
-/// it answers: those of its places named what was typed — not those on a
-/// street of that name — first, in the order it ranks them, with their
-/// addresses, then streets and districts by that name, seven rows at the
-/// most (`Search.most`) — but for a town or a street by
-/// exactly the name typed, which goes above them all ("Tartu"). From five
+/// it answers: its places, streets and districts named what was typed —
+/// not those on a street of that name — in order of how well the name
+/// matches (`Search.rank`), the name exactly first ("Tartu" is the city),
+/// with their addresses, and seven rows at the most (`Search.most`). From five
 /// letters a last row offers to look on Google Maps, as the website's find
 /// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
 /// the sheet and puts the place on the map with the way there.
@@ -239,19 +238,19 @@ struct SearchSheet: View {
         guard !Task.isCancelled else { return }
         // One of the two answering is an answer; neither is no connection.
         failed = a == nil && b == nil
-        // A town, a street or a district by exactly the name typed goes on
-        // top: "Tartu" is the city of Tartu, and not the dozen restaurants
-        // on Tartu maantee the places put first, which once pushed the city
-        // below the keyboard. Not where one of the places has that name —
-        // "Kumu" is the museum the site knows, and the building Photon
-        // knows by it is the same one.
-        let typed = Venues.fold(q)
-        // By name alone (`Search.named`): not the places on a street called
-        // what was typed, nor a place by its kind.
-        let sitePlaces = (a ?? []).filter { Search.named($0, q) }, roads = (b ?? []).filter { Search.named($0, q) }
-        let named = sitePlaces.contains { Venues.fold($0.name) == typed }
-        let exact = named ? [] : roads.filter { Venues.fold($0.name) == typed }
-        found = exact + sitePlaces + roads.filter { !exact.contains($0) }
+        // By name alone, and in order of how well the name matches
+        // (`Search.rank`): not the places on a street called what was
+        // typed, nor a place by its kind. So "Tartu" is the city of Tartu,
+        // and not the dozen restaurants on Tartu maantee, which once pushed
+        // the city below the keyboard; and "kopli" is Kopli before Kopli
+        // Köök. Within a rank the website's places come before its streets,
+        // each in the website's order: "Kumu" is the museum the site knows
+        // before the building Photon knows by the same name.
+        let all = (a ?? []) + (b ?? [])
+        found = all.enumerated()
+            .compactMap { i, spot in Search.rank(spot, q).map { (spot, $0, i) } }
+            .sorted { $0.1 != $1.1 ? $0.1 < $1.1 : $0.2 < $1.2 }
+            .map(\.0)
         answered = q
     }
 

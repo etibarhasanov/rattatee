@@ -553,14 +553,21 @@ enum Search {
     /// called Kopli, and a list past the keyboard is not read.
     static let most = 7
 
-    /// Whether a row's name holds every word typed, folded as the website
-    /// folds its roll. The website's search finds a place by its address,
-    /// its kind and its kitchen as well, which is right for its find bar and
-    /// wrong for somewhere to ride to: Where to? lists what is called what
-    /// was typed, and nothing else.
-    static func named(_ spot: Spot, _ q: String) -> Bool {
-        let name = Venues.fold(spot.name)
-        return Venues.fold(q).split(separator: " ").allSatisfy { name.contains($0) }
+    /// How well a row's name matches what was typed, folded as the website
+    /// folds its roll: 0 the name exactly, 1 a name starting with it, 2 a
+    /// word in the name starting with it, 3 every word typed somewhere in
+    /// the name — and nil where the name does not hold them all. The
+    /// website's search finds a place by its address, its kind and its
+    /// kitchen as well, which is right for its find bar and wrong for
+    /// somewhere to ride to: Where to? lists what is called what was typed,
+    /// and nothing else, the best named first.
+    static func rank(_ spot: Spot, _ q: String) -> Int? {
+        let name = Venues.fold(spot.name), typed = Venues.fold(q)
+        guard !typed.isEmpty, typed.split(separator: " ").allSatisfy({ name.contains($0) }) else { return nil }
+        if name == typed { return 0 }
+        if name.hasPrefix(typed) { return 1 }
+        if name.contains(" " + typed) { return 2 }
+        return 3
     }
 
     struct Failed: Error {}
