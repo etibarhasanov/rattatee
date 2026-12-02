@@ -1019,6 +1019,12 @@
     "et": "aktiivne aeg",
     "ru": "активное время"
   },
+  "statArea": {
+    "az": "sahə",
+    "en": "area",
+    "et": "pindala",
+    "ru": "площадь"
+  },
   "statAverage": {
     "az": "orta",
     "en": "average",

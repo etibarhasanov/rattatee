@@ -129,7 +129,10 @@ Three tabs.
   set aside dotted and a train or a drive dashed, a small grey dot where
   the rider stopped, a ring where it began and a dot where it ended; the
   save card's numbers; the ride **part by part** (below); the fastest kilometre and how long was
-  spent standing; the speed along the way as a line; and each kilometre's
+  spent standing; the **area** the ride went round — the points on the
+  outside joined up and what they enclose measured, shaded on the whole
+  ride's map, worked out on the phone and asked of nobody
+  (`Core/Area.swift`, since 2026-12-02); the speed along the way as a line; and each kilometre's
   time, with a bar for its speed and the fastest one in full colour. The
   map on the page stays still, so a thumb on it scrolls the page; a tap
   opens it over the whole screen, where it moves and zooms like any map,

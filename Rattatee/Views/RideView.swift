@@ -120,6 +120,15 @@ struct RideView: View {
                         }
                         .padding(.bottom, 12)
                     }
+                    if let area = Area(ride.points) {
+                        Grid(alignment: .leading, horizontalSpacing: 10) {
+                            GridRow {
+                                Figure(value: area.text, label: L.t("statArea"))
+                                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                            }
+                        }
+                        .padding(.bottom, 12)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .ridePanel()
@@ -251,6 +260,14 @@ struct RideView: View {
                                   stops: [CLLocationCoordinate2D], part: Part? = nil) -> some MapContent {
         let aside = ride.aside ?? []
         let rest = part == nil ? 1.0 : 0.3
+        // The area the ride went round (`Core/Area.swift`), under
+        // everything, on the whole ride only: on a part it would be the
+        // whole ride's shape round a piece of it.
+        if part == nil, let area = Area(ride.points) {
+            MapPolygon(coordinates: area.corners)
+                .foregroundStyle(Theme.accent.opacity(0.16))
+                .stroke(Theme.accent, lineWidth: 2)
+        }
         ForEach(Array(aside.enumerated()), id: \.offset) { k, stretch in
             if stretch.count > 1 {
                 MapPolyline(coordinates: stretch.map(\.coordinate))
