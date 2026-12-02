@@ -198,7 +198,8 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Rattatee records the way you cycle while a ride is being recorded, also with the screen locked and the phone in your pocket. Nothing is recorded when you are not riding.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Rattatee asks the phone, once a ride is finished, which parts of it you walked or went by car, and leaves those out. Only the riding is sent.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Rattatee asks the phone, once a ride is finished, which parts of it you walked, and leaves those out. Only the riding is sent.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Rattatee saves the picture of a ride you chose to share into your photos. It never reads your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -206,7 +207,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.10;
+				MARKETING_VERSION = 0.6.11;
 				PRODUCT_BUNDLE_IDENTIFIER = ee.tallinntastebuds.rattatee.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -230,7 +231,8 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Rattatee records the way you cycle while a ride is being recorded, also with the screen locked and the phone in your pocket. Nothing is recorded when you are not riding.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Rattatee asks the phone, once a ride is finished, which parts of it you walked or went by car, and leaves those out. Only the riding is sent.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Rattatee asks the phone, once a ride is finished, which parts of it you walked, and leaves those out. Only the riding is sent.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Rattatee saves the picture of a ride you chose to share into your photos. It never reads your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -238,7 +240,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.10;
+				MARKETING_VERSION = 0.6.11;
 				PRODUCT_BUNDLE_IDENTIFIER = ee.tallinntastebuds.rattatee.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

@@ -200,8 +200,7 @@ struct Ride: Codable, Identifiable, Equatable {
     /// Set aside what was not riding, and work out the active time. Three
     /// things, in this order:
     ///
-    /// - the stretches the phone said were walked or driven go to `aside`,
-    ///   each with its word;
+    /// - the stretches the phone said were walked go to `aside`;
     /// - the points the recorder carried rather than kept — a train — go
     ///   there too, as the journeys they were (`Timeline.runs`);
     /// - and the wandering of a stop is taken out of the points, leaving
@@ -222,7 +221,7 @@ struct Ride: Codable, Identifiable, Equatable {
         for s in stretches {
             let inside = points.filter { $0.t >= s.from && $0.t <= s.to }
             guard !inside.isEmpty else { continue }
-            setAside(inside, as: s.driven ? "vehicle" : "walk")
+            setAside(inside, as: "walk")
             points.removeAll { $0.t >= s.from && $0.t <= s.to }
         }
         for run in Timeline.runs(carried ?? []) { setAside(run, as: "vehicle") }

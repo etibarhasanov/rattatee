@@ -34,6 +34,15 @@ import SwiftUI
 /// wait and back each time All was chosen would say less than either. With
 /// no signal the last answer stays, and the foot says how old it is.
 ///
+/// EARLIER DAYS, WEEKS AND MONTHS
+///
+/// Today, Week and Month have a row under the picker with the day, the
+/// week or the month shown between two arrows: back a span at a time, and
+/// forward again as far as now, the right arrow faint there. The owner's
+/// word on 2026-12-02 was that a rider could not see last week or last
+/// month; until then each span was only the current one. Choosing another
+/// span starts from now again. All has no row, being everything.
+///
 /// The two sums are not meant to agree, and the foot line is what says
 /// which one All is showing. The account's has every ride from another
 /// phone, and leaves out a ride still waiting here and one saved here with
@@ -73,18 +82,33 @@ struct StatsCard: View {
             case .all: return L.t("statsAll")
             }
         }
-        /// What a span with no riding in it says. `.all` never shows it:
-        /// with no ride at all there is no card.
-        var none: String {
+        /// What a span with no riding in it says: "yet" of the one going
+        /// on now, and plainly none of one gone by (`back` past nought).
+        /// `.all` never shows it: with no ride at all there is no card.
+        func none(back: Int) -> String {
+            guard back == 0 else { return L.t("statsNonePast") }
             switch self {
             case .today: return L.t("statsNoneToday")
             case .week: return L.t("statsNoneWeek")
             case .month, .all: return L.t("statsNoneMonth")
             }
         }
+
+        /// The calendar's word for the span, to step it back by.
+        var unit: Calendar.Component? {
+            switch self {
+            case .today: return .day
+            case .week: return .weekOfYear
+            case .month: return .month
+            case .all: return nil
+            }
+        }
     }
 
     @State private var span: Span = .week
+    /// How many spans back from now: nought is today, this week or this
+    /// month. Back to nought whenever the span changes.
+    @State private var back = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -92,15 +116,64 @@ struct StatsCard: View {
                 ForEach(Span.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
+            .onChange(of: span) { back = 0 }
+
+            if span != .all { stepper }
 
             if let account {
                 accountFigures(account.sum, at: account.at)
             } else {
-                phoneFigures(Totals(rides: counted, span: span))
+                phoneFigures(Totals(rides: counted, span: span, back: back))
             }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
+    }
+
+    /// ‹ 24 – 30 Nov › : the span shown, and the arrows to step it. In a
+    /// list row a button takes the whole row's tap unless it is borderless.
+    private var stepper: some View {
+        HStack {
+            Button { back += 1 } label: {
+                Image(systemName: "chevron.left").frame(width: 44, height: 32)
+            }
+            .accessibilityLabel(L.t("statsEarlier"))
+            Spacer()
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+                .monospacedDigit()
+            Spacer()
+            Button { back -= 1 } label: {
+                Image(systemName: "chevron.right").frame(width: 44, height: 32)
+            }
+            .disabled(back == 0)
+            .accessibilityLabel(L.t("statsLater"))
+        }
+        .buttonStyle(.borderless)
+        .tint(Theme.accent)
+    }
+
+    /// What the span shown is called: Today, or the day; the week's first
+    /// and last day; the month and its year.
+    private var title: String {
+        guard let range = Totals.range(span, back: back) else { return span.label }
+        let locale = Locale(identifier: L.lang)
+        switch span {
+        case .today:
+            return back == 0 ? L.t("statsToday") : L.date(range.start)
+        case .week:
+            let f = DateIntervalFormatter()
+            f.locale = locale
+            f.calendar = Totals.calendar
+            f.dateTemplate = Totals.calendar.isDate(range.start, equalTo: Date(), toGranularity: .year) ? "MMMd" : "yMMMd"
+            // The interval's end is the next Monday; the week ends on Sunday.
+            return f.string(from: range.start, to: range.end.addingTimeInterval(-1))
+        case .month:
+            return range.start.formatted(.dateTime.month(.wide).year().locale(locale))
+        case .all:
+            return span.label
+        }
     }
 
     private var counted: [Ride] {
@@ -122,7 +195,7 @@ struct StatsCard: View {
     private func phoneFigures(_ totals: Totals) -> some View {
         distance(totals.metres)
         if totals.count == 0 {
-            Text(span.none)
+            Text(span.none(back: back))
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
         } else {
@@ -219,18 +292,21 @@ struct Totals {
         return c
     }
 
-    init(rides: [Ride], span: StatsCard.Span, now: Date = Date()) {
+    /// The day, week or month `back` spans before the one `now` is in;
+    /// nil for All, which is every ride.
+    static func range(_ span: StatsCard.Span, back: Int, now: Date = Date()) -> DateInterval? {
+        let cal = calendar
+        guard let unit = span.unit, let then = cal.date(byAdding: unit, value: -back, to: now) else { return nil }
+        return cal.dateInterval(of: unit, for: then)
+    }
+
+    init(rides: [Ride], span: StatsCard.Span, back: Int = 0, now: Date = Date()) {
         let cal = Totals.calendar
-        let from: Date?
-        switch span {
-        case .today: from = cal.startOfDay(for: now)
-        case .week: from = cal.dateInterval(of: .weekOfYear, for: now)?.start
-        case .month: from = cal.dateInterval(of: .month, for: now)?.start
-        case .all: from = nil
-        }
+        let range = Totals.range(span, back: back, now: now)
+        let from = range?.start
         if span == .week { days = Array(repeating: 0, count: 7) }
         for ride in rides {
-            if let from, ride.started < from { continue }
+            if let range, !(range.start <= ride.started && ride.started < range.end) { continue }
             let m = ride.metres
             metres += m
             seconds += ride.ridden()

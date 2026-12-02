@@ -48,6 +48,8 @@ struct RideView: View {
 
     @State private var kept: Kept?
     @State private var removing = false
+    /// The share screen (`ShareRide.swift`), from either of its buttons.
+    @State private var sharing = false
     /// The map open over the whole screen. CI's `-kMap YES` starts with it
     /// open, so it can be photographed.
     @State private var mapping: Bool = {
@@ -79,6 +81,17 @@ struct RideView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let ride, shareable(ride) != nil {
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(L.t("rideShare"))
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            if let ride, let points = shareable(ride) { ShareRideSheet(ride: ride, points: points) }
+        }
         .task(id: ride?.serverId) {
             if let ride, !store.demo, store.user != nil { kept = await Kept.of(ride) }
         }
@@ -107,6 +120,12 @@ struct RideView: View {
                 if let note = mapNote(ride) {
                     Note(text: note).padding(.top, -4)
                 }
+                if shareable(ride) != nil {
+                    Button { sharing = true } label: {
+                        Label(L.t("rideShare"), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.big)
+                }
 
                 VStack(alignment: .leading, spacing: 0) {
                     RideNumbers(ride: ride)
@@ -116,6 +135,15 @@ struct RideView: View {
                                 Figure(value: insight.fastest.map { L.clock(Int($0.seconds)) } ?? "–",
                                        label: L.t("statFastestKm"))
                                 Figure(value: L.clock(Int(insight.stopped)), label: L.t("statStopped"))
+                            }
+                        }
+                        .padding(.bottom, 12)
+                    }
+                    if let area = Area(ride.points) {
+                        Grid(alignment: .leading, horizontalSpacing: 10) {
+                            GridRow {
+                                Figure(value: area.text, label: L.t("statArea"))
+                                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                             }
                         }
                         .padding(.bottom, 12)
@@ -175,6 +203,18 @@ struct RideView: View {
             RideMapCover(ride: ride, line: line, stops: stops, whole: whole,
                          part: mapPart.flatMap { parts.indices.contains($0) ? parts[$0] : nil })
         }
+    }
+
+    /// The points a shared picture shows, or nil where this ride has no
+    /// share buttons: only the most recent ride that is done with — not one
+    /// recording or waiting at Finish — has them, the owner's word of
+    /// 2026-12-02, and only with something left once its ends are cut
+    /// (`Geo.trim`), with the cut it was sent with or the most there is.
+    private func shareable(_ ride: Ride) -> [Point]? {
+        let open: [Ride.Status] = [.recording, .paused, .finished]
+        guard store.rides.first(where: { !open.contains($0.status) })?.id == ride.id else { return nil }
+        let points = Geo.trim(ride.points, ends: ride.ends ?? [Geo.endsMax, Geo.endsMax])
+        return points.count > 1 ? points : nil
     }
 
     private func heading(_ text: String) -> some View {
@@ -251,6 +291,14 @@ struct RideView: View {
                                   stops: [CLLocationCoordinate2D], part: Part? = nil) -> some MapContent {
         let aside = ride.aside ?? []
         let rest = part == nil ? 1.0 : 0.3
+        // The area the ride went round (`Core/Area.swift`), under
+        // everything, on the whole ride only: on a part it would be the
+        // whole ride's shape round a piece of it.
+        if part == nil, let area = Area(ride.points) {
+            MapPolygon(coordinates: area.corners)
+                .foregroundStyle(Theme.accent.opacity(0.16))
+                .stroke(Theme.accent, lineWidth: 2)
+        }
         ForEach(Array(aside.enumerated()), id: \.offset) { k, stretch in
             if stretch.count > 1 {
                 MapPolyline(coordinates: stretch.map(\.coordinate))

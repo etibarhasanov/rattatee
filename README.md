@@ -29,6 +29,12 @@ lock the phone, ride, Finish, Save.
 bikes: no recorder, no rides, no figures or pictures of them — the owner's
 word on 2026-11-23. What the app needs of the website is its API, and
 nothing here, in the code or on screen, says the website shows a ride.
+One page is the exception, by the owner's word on 2026-12-01:
+`tallinntastebuds.ee/rattatee` says what the app is and links to the App
+Store, in plain HTML, so that Google and the AI assistants can find it.
+Before it the app's only mention on the site was a pin's label drawn by
+script, which no crawler reads, and a search for the app found nothing. It
+shows no ride, no figures and no recorder.
 
 **It is an interface.** Rattatee has no server and no database of its own.
 It saves through the website's `POST /api/v1/rides`, and signs in with the
@@ -65,10 +71,13 @@ Three tabs.
     pill while it does.
 
     **The map is close, and opened it is back on the rider.** Setting off
-    — Start, Go, Resume, Keep riding — glides the map to the rider with
-    half a kilometre of street across the screen, as Waze and Google's map
-    do, where until 2026-11-28 it was left as near as it happened to be and
-    Start moved nothing. Dragged or pinched, the map stays as the
+    — Start, Go, Resume, Keep riding — glides the map to the rider as Waze
+    and Google's map do: a quarter of a kilometre of street across the
+    screen, tilted towards the horizon and turned with the phone, so the
+    way ahead is up the screen. Until 2026-11-28 it was left as near as it
+    happened to be and Start moved nothing, and until 2026-12-02 it was
+    half a kilometre across, flat and north up. Paused or finished, the
+    map is laid flat and north up again. Dragged or pinched, the map stays as the
     rider put it; and each time the phone is opened mid-ride — unlocked, or
     the app brought back to the front — it is close on the rider again, at
     once, where before a thumb on the map had stopped it following for the
@@ -99,7 +108,9 @@ Three tabs.
   **How far, at the top.** A card over the list adds up the kilometres,
   the rides and the riding time for **Today**, **Week**, **Month** or
   **All**, with a bar a day for the week (`Views/StatsCard.swift`). A week
-  starts on Monday and a month on its 1st, in the phone's time zone. Saved
+  starts on Monday and a month on its 1st, in the phone's time zone.
+  Under the picker, the day, week or month shown sits between two arrows,
+  to go back to an earlier one and forward again as far as now. Saved
   and waiting rides count; a ride Not kept does not. Today, Week and Month
   are added up on the phone from the rides already there, so they ask the
   website for nothing and work with no signal — the server could not say
@@ -118,7 +129,17 @@ Three tabs.
   set aside dotted and a train or a drive dashed, a small grey dot where
   the rider stopped, a ring where it began and a dot where it ended; the
   save card's numbers; the ride **part by part** (below); the fastest kilometre and how long was
-  spent standing; the speed along the way as a line; and each kilometre's
+  spent standing; the **area** the ride went round — the points on the
+  outside joined up and what they enclose measured, shaded on the whole
+  ride's map, worked out on the phone and asked of nobody
+  (`Core/Area.swift`, since 2026-12-02); and, on the most recent ride
+  only, **Share ride** — a button under the map and the share icon at the
+  top — which opens four pictures of it to swipe between, colour, dark, a
+  see-through sticker for a story and one over a map, each with the bike
+  off the icon and the name, and no link. They show the ride with the
+  same 150–300 m cut off its ends that the website is sent, so no picture
+  shows a door; **Save to Photos** adds one, and **Share…** hands it to the
+  phone's own menu (`Views/ShareRide.swift`, since 2026-12-02); the speed along the way as a line; and each kilometre's
   time, with a bar for its speed and the fastest one in full colour. The
   map on the page stays still, so a thumb on it scrolls the page; a tap
   opens it over the whole screen, where it moves and zooms like any map,
@@ -164,7 +185,7 @@ Three tabs.
 ### Search and go
 
 A ride needs no destination, but it can have one. **Where to?** opens with
-the keyboard up and the last three places the rider chose — kept on the
+the keyboard up and the last eight places the rider chose — kept on the
 phone and nowhere else (`Core/Recents.swift`; swipe one away to forget it)
 — and nothing else. Typing takes those away. One letter or two are answered
 by the phone alone, the rider's own places first and then a copy the phone
@@ -174,8 +195,15 @@ nothing else (`Core/Venues.swift`). The copy is the website's whole roll,
 if the phone's is missing or a week old — one request a week a phone, which
 is what lets opening the sheet and the first letters ask the website for
 nothing at all. From the third letter the website's own search is asked and
-replaces those rows when it answers: its places first, then
-streets and districts, each with how far it is. From five letters a last row offers **Look for "…" on
+replaces those rows when it answers: its places, streets and districts
+whose *names start with* what was typed, each with how far it is, seven rows
+at the most, exactly the name first — so *Tartu* is the city and not the
+dozen restaurants on Tartu maantee. The website's search also finds a place
+by its address and its kind, and *kopli* listed every restaurant on Kopli
+street before Kopli itself; here those are left out, and so is a name that
+only holds the letters further in. The phone's own rows follow the same
+rule.
+From five letters a last row offers **Look for "…" on
 Google Maps**, exactly as the website's find bar does; what Google answers
 with goes to the top of the list, and the website keeps it, so the next
 search — here or on the site — finds it without asking
@@ -310,7 +338,10 @@ morning's, from the station they will set off from. So under the place's
 name the card has two pills, as the website's Directions panel has From and
 When, at the owner's word on 2026-11-29: *From your location*, which opens
 the same search as Where to? titled *From where?* with *Your location* on
-top, and *Leave now*, which opens *When* — Now, Leave at or Arrive by, a day
+top and *Choose on map* under it — the map with a pin held in its middle,
+moved under the pin until it stands on the start, its street from Apple's
+geocoder on the phone and *Set as start* to take it (`Views/MapPicker.swift`)
+— and *Leave now*, which opens *When* — Now, Leave at or Arrive by, a day
 of the next fortnight and a time on Tallinn's clock, and *Show departures*.
 Changed, a pill turns the waiting amber and says what it is, *From Balti
 jaam*, *Leave at 07:00 · Tomorrow*, and the ways are asked again with `at`
@@ -573,14 +604,10 @@ choice is over and the way is followed as any way is. Ways by train are not
 offered here: a station is not something to turn towards mid-ride unasked
 (`Store.pick`, `Views/RecordTab.swift`'s `WayChips`).
 
-**Add to a list.** Signed in, the card of somewhere to go has **Add to a
-list** beside Go: the rider's lists on the website, a press each, and a new
-one made on the spot. A place the website does not have — one only Apple's
-map names, or a pin — goes on as the rider's own place, under a name they
-can change, which the website keeps for their lists alone. The lists are
-kept on the phone as last read, and an add with no signal waits on the
-phone and goes when the rides go (`Core/Lists.swift`). Signed out, the card
-says an account is what this needs.
+**No lists.** The card of somewhere to go had **Add to a list** beside Go,
+putting the place on one of the rider's lists on the website, until the
+owner took it out on 2026-12-02: the app is for riding, and the lists are
+the website's. The app asks nothing of `/api/v1/me/lists` since.
 
 Streets, addresses and Google need a connection, and the search says there
 is none only when the phone's copy has nothing for the letters either.
@@ -612,8 +639,10 @@ The pictures come from OpenStreetMap France's servers, not from the website,
 so they read nothing from its database. They are asked only while the
 button is on, only for what is on the screen, never from zoomed out further
 than a district, two at a time, and once: 64 MB of them are kept on the
-phone. A screen is about a dozen; riding with the map following, some two
-hundred an hour the first time along a street and none the second.
+phone. A screen is about a dozen; riding with the map following, some four
+hundred an hour the first time along a street — the riding view has been
+a navigation app's close, tilted view since 2026-12-02 — and none the
+second.
 `BikePaths` in `Views/RideMap.swift` says the rest. While they show, the map
 says whose they are: *© OpenStreetMap · CyclOSM · OSM France*.
 
@@ -741,8 +770,12 @@ long, and the speed where it moved.
   gathered into the journeys they were — cut where two are more than two
   minutes apart, and only runs of four points and 300 m, since less is the
   fix jumping — and each goes to `Ride.aside` marked `vehicle` in
-  `Ride.asideKinds`, beside what the coprocessor said was driven. Dashed on
-  the ride's map, where a walk is dotted.
+  `Ride.asideKinds`. Dashed on the ride's map, where a walk is dotted.
+  Until 2026-12-01 what the coprocessor called driving went there too,
+  whatever its speed, and a bike among cars at two red lights lost 500 m
+  of a 1.4 km ride as a car; it is not asked about now, the ride is sent
+  whole, and a car slower than a bike can go is the website's to tell —
+  DRIVING IS NOT ASKED ABOUT in `Core/Motion.swift`.
 - **A stop is where the rider arrived, where they left, and the time
   between.** At Finish, where a run of points stayed within 60 m of its own
   middle for two minutes or more and went at least three times further
@@ -835,8 +868,6 @@ repository's `CLAUDE.md` under **What the app reads**.
 | `GET /api/v1/lookup`, `POST /api/v1/lookup` | **Look for it on Google Maps**: `ready`, then `{ q }` answered by `ok`, `why` and `places` in the search's rows. The button goes away on `why: "no-key"` and says it is resting on any other refusal |
 | `GET /api/v1/route?from=&to=&mode=bike` | the way, below, with `version: 1`, and `trains` — each `seconds`, `meters`, `leave`, and `legs`, a ride (`kind: "bike"`, `meters`, `seconds`, `line`, `steps`) or the train (`kind: "train"`, `name`, `from`, `to`, `at`, `until`, `meters`, `line`). An answer without `version`, or none, and the old `/api/route` is asked instead, which since 2026-11-21 answers 410. From 2026-11-29, a way planned on the card's From and When is asked from the place chosen, with `at=YYYY-MM-DDTHH:MM` on Tallinn's clock and `arrive=1` for Arrive by, and with no cookie |
 | the way, in either answer | the suggested way: `meters`, `seconds`, `line`, and `others`, up to two more ways in the same three fields — and `ridden: true` on the way people have ridden, which the website puts first and the card names on its button (`style`, a name on every way, was sent for a day from 2026-11-19 and taken back; it is still read, and a word this build does not know is a button with no name); and for each way `steps`, where it turns — `at`, `turn`, `name`, and `exit` on a roundabout. The words of `turn` are `left`, `right`, `keep-left`, `keep-right`, `straight`, `around`, `roundabout`, `arrive` and `tunnel`, where the way goes into one; one the app does not know is left out |
-| `GET /api/v1/me/lists` | the signed-in rider's lists: `lists` with `id`, `title` and `n` |
-| `POST /api/v1/me/lists` | `create` (`title`, answered `id`), `place` (`name`, `address`, `lat`, `lng`, answered `place.id`) and `add` (`id`, `place`), and the errors `signed-out`, `full`, `too-many` and `title` |
 | `GET /api/v1/account` | who the session is, and `appGoogle` / `appApple`, which draw the two sign-in buttons |
 | `POST /api/v1/account` | `create` and `login` with `username` and `password`, answered with `user` or the errors `taken`, `username`, `password`, `no-match` and `slow-down`; `ticket`, `logout`, `delete` |
 | `GET /api/google?app=<challenge>` | the Google round trip, ending at `tallinntastebuds://signin` |
@@ -886,7 +917,7 @@ Rattatee/
             LaunchScript.swift  launch arguments, for CI's screenshots
   Core/     API.swift           the one door to the website
             Recorder.swift      Core Location, in the background too
-            Motion.swift        which stretches were walked or driven, asked once at Finish
+            Motion.swift        which stretches were walked, asked once at Finish
             Timeline.swift      the ride part by part: a train carried, a stop settled, what is listed
             Ride.swift          a ride, a point, the sums, and the summary sent with it
             Insight.swift       a ride's kilometres and speeds, and what the website kept of it
@@ -897,7 +928,6 @@ Rattatee/
             Radio.swift         the radio on a ride, and going under that voice
             Venues.swift        the places kept on the phone, a name and a pin each
             Recents.swift       where the rider has gone before, newest first
-            Lists.swift         the rider's lists, and adds waiting for signal
             Account.swift       signing in and out
             SocialSignIn.swift  Google and Apple
             Disk.swift          the ride files, and where the other copies live
@@ -905,7 +935,6 @@ Rattatee/
   Views/    RecordTab.swift     Where to?, Ready, Recording, Paused
             RideMap.swift       the map, its lines, its taps and holds, and the bike paths
             SearchSheet.swift   Where to?
-            ListPicker.swift    Add to a list
             RadioRow.swift      the radio's row while riding, and the list of stations
             FinishCards.swift   Save, Too short, and what came of it
             RidesTab.swift      My rides

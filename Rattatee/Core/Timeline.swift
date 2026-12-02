@@ -51,10 +51,9 @@ struct Part {
 ///
 /// Riding is `Ride.points`, as ever, and is what is sent. Walking is in
 /// `Ride.aside`, set aside at Finish by `Motion`. A vehicle is in
-/// `Ride.aside` too, marked `vehicle` in `Ride.asideKinds`: the stretches
-/// `Motion` said were driven, and the points the recorder would not keep as
-/// riding (`Ride.carried` — too fast for a bike, or on the rails of a way
-/// by train), which Finish gathers into runs here. Standing is not stored:
+/// `Ride.aside` too, marked `vehicle` in `Ride.asideKinds`: the points the
+/// recorder would not keep as riding (`Ride.carried` — too fast for a bike,
+/// or on the rails of a way by train), which Finish gathers into runs here. Standing is not stored:
 /// it is a leg between two ridden points that took a long time and went
 /// nowhere, and `parts(of:)` reads it off the points each time. That is why
 /// a stop's wandering is taken out of the points at Finish (`settled`): what

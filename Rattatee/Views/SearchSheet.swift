@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Where to? — the search behind the bar on the Record tab.
 ///
-/// It opens with the keyboard up and next to nothing on it: the last three
+/// It opens with the keyboard up and little else on it: the last eight
 /// places the rider chose (`Recents`), and no more than that, the way a map's
 /// search shows what was looked for last and gets out of the way. It opened
 /// on places nearby once, twenty and then five, and a list nobody asked for
@@ -13,10 +13,12 @@ import SwiftUI
 /// phone alone, out of its copy of the website's places (`Venues`), the
 /// rider's own places first. From the third letter the website's own search
 /// is asked, after a pause in the typing, and replaces the phone's rows when
-/// it answers: its places first, in the order it ranks them, with their
-/// addresses, then streets and districts. From five letters a last row
-/// offers to look on Google Maps, as the website's find bar does, and what
-/// Google answers with goes to the top of the list. Choosing a row closes
+/// it answers: its places, streets and districts whose names start with
+/// what was typed — not those on a street of that name — the name exactly
+/// first (`Search.rank`: "Tartu" is the city), with their addresses, and
+/// seven rows at the most (`Search.most`). From five
+/// letters a last row offers to look on Google Maps, as the website's find
+/// bar does, and what Google answers with goes to the top of the list. Choosing a row closes
 /// the sheet and puts the place on the map with the way there.
 ///
 /// WHAT IS WORKED OUT WHEN
@@ -34,6 +36,10 @@ import SwiftUI
 /// rather than made somewhere to go — nil for Your location. It asks
 /// nothing the search does not, and a start is not a place the rider went,
 /// so it joins no recents.
+///
+/// Under it, **Choose on map**: a pin in the middle of the map, moved under
+/// it, for a start no name or street finds (`MapPicker`). Where to? has no
+/// such row — somewhere to go is a hold on the map itself (`RideMap`).
 struct SearchSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -65,6 +71,8 @@ struct SearchSheet: View {
     /// Whether the search field has the keyboard. Set as the sheet opens,
     /// so there is nothing to tap before typing.
     @State private var typing = false
+    /// Choose on map, pushed over the list (`MapPicker`).
+    @State private var onMap = false
 
     private var q: String { text.trimmingCharacters(in: .whitespaces) }
 
@@ -77,7 +85,7 @@ struct SearchSheet: View {
     /// is not asked because there are too few letters.
     private var rows: [Spot] {
         if q.isEmpty { return [] }
-        return siteAnswered ? found : local
+        return Array((siteAnswered ? found : local).prefix(Search.most))
     }
 
     /// Whether the website is being asked about these letters at all.
@@ -91,6 +99,14 @@ struct SearchSheet: View {
                         Label(L.t("planFromHereRow"), systemImage: "location.fill")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent)
+                    }
+                    .listRowBackground(Theme.card)
+                }
+                if from != nil && q.isEmpty {
+                    Button { onMap = true } label: {
+                        Label(L.t("mapPickRow"), systemImage: "mappin.and.ellipse")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
                     }
                     .listRowBackground(Theme.card)
                 }
@@ -143,6 +159,9 @@ struct SearchSheet: View {
             .searchable(text: $text, isPresented: $typing, placement: .navigationBarDrawer(displayMode: .always), prompt: from == nil ? L.t("searchPrompt") : L.t("planFromTitle"))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .navigationDestination(isPresented: $onMap) {
+                MapPicker(near: store.recorder.here) { spot in choose(spot) }
+            }
         }
         .task {
             // For how far each row is; nothing is listed by it any more.
@@ -173,11 +192,13 @@ struct SearchSheet: View {
     }
 
     /// The phone's answer to these letters: the rider's own places first,
-    /// then its copy of the website's.
+    /// then its copy of the website's — by the same rule as the website's
+    /// rows (`Search.rank`), so a row does not show for a moment and go.
     private func phone(_ q: String) -> [Spot] {
-        let own = Recents.shared.matching(q)
+        let own = Recents.shared.matching(q).filter { Search.rank($0, q) != nil }
         let known = Set(own.map(\.id))
-        return own + Venues.shared.matching(q, near: store.recorder.here).filter { !known.contains($0.id) }
+        return own + Venues.shared.matching(q, near: store.recorder.here)
+            .filter { !known.contains($0.id) && Search.rank($0, q) != nil }
     }
 
     private func forget(_ spot: Spot) {
@@ -219,7 +240,19 @@ struct SearchSheet: View {
         guard !Task.isCancelled else { return }
         // One of the two answering is an answer; neither is no connection.
         failed = a == nil && b == nil
-        found = (a ?? []) + (b ?? [])
+        // Only names that start with what was typed, the name exactly
+        // first (`Search.rank`): not the places on a street called what was
+        // typed, nor a place by its kind. So "Tartu" is the city of Tartu,
+        // and not the dozen restaurants on Tartu maantee, which once pushed
+        // the city below the keyboard; and "kopli" is Kopli, then Kopli
+        // Köök. Within a rank the website's places come before its streets,
+        // each in the website's order: "Kumu" is the museum the site knows
+        // before the building Photon knows by the same name.
+        let all = (a ?? []) + (b ?? [])
+        found = all.enumerated()
+            .compactMap { i, spot in Search.rank(spot, q).map { (spot, $0, i) } }
+            .sorted { $0.1 != $1.1 ? $0.1 < $1.1 : $0.2 < $1.2 }
+            .map(\.0)
         answered = q
     }
 

@@ -28,13 +28,12 @@ import Observation
 ///
 /// KEPT ON THE PHONE, FOR THE ACCOUNT IT WAS
 ///
-/// The last answer is kept in `totals.json` beside the lists, with whose
+/// The last answer is kept in `totals.json` beside the places, with whose
 /// it was and when it came, so All opens on the account's numbers rather
 /// than on the phone's until an answer comes, and with no signal says how
 /// old they are. Before there has ever been one, All is the phone's sum,
 /// with no spinner. It is shown only to the account it was asked for, and
-/// goes on sign-out and on deleting the account (`Store.leave`), as the
-/// lists do.
+/// goes on sign-out and on deleting the account (`Store.leave`).
 @MainActor
 @Observable
 final class AccountTotals {

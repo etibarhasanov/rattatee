@@ -269,18 +269,6 @@
     "et": "Sihtkoht: {name} · jäänud {dist}",
     "ru": "Цель: {name} · осталось {dist}"
   },
-  "goalList": {
-    "az": "Siyahıya əlavə et",
-    "en": "Add to a list",
-    "et": "Lisa nimekirja",
-    "ru": "В список"
-  },
-  "goalListSignIn": {
-    "az": "Yerləri öz siyahılarına əlavə etmək üçün Hesab bölməsində hesab yarat.",
-    "en": "Make an account under Account to put places on your own lists.",
-    "et": "Loo konto vaates Konto, et lisada kohti oma nimekirjadesse.",
-    "ru": "Создайте аккаунт во вкладке «Аккаунт», чтобы добавлять места в свои списки."
-  },
   "goalMin": {
     "az": "dəq",
     "en": "min",
@@ -418,108 +406,6 @@
     "en": "Phone’s language",
     "et": "Telefoni keel",
     "ru": "Язык телефона"
-  },
-  "listAddTo": {
-    "az": "{name} — hara əlavə edək",
-    "en": "Add {name} to",
-    "et": "Lisa {name}",
-    "ru": "Добавить {name} в"
-  },
-  "listCount": {
-    "az": "{n} yer",
-    "en": "{n} places",
-    "et": "{n} kohta",
-    "ru": "мест: {n}"
-  },
-  "listCountOne": {
-    "az": "1 yer",
-    "en": "1 place",
-    "et": "1 koht",
-    "ru": "1 место"
-  },
-  "listNameFirst": {
-    "az": "Əvvəlcə yerə ad ver.",
-    "en": "Give the place a name first.",
-    "et": "Anna kohale kõigepealt nimi.",
-    "ru": "Сначала дайте месту название."
-  },
-  "listOffline": {
-    "az": "Bağlantı yoxdur və bu telefonda hələ siyahı saxlanmayıb.",
-    "en": "No connection, and no lists kept on this phone yet.",
-    "et": "Ühendust pole ja selles telefonis pole veel ühtegi nimekirja.",
-    "ru": "Нет связи, и на этом телефоне ещё нет сохранённых списков."
-  },
-  "listOwnPlace": {
-    "az": "Tallinn Tastebuds-da bu yer hələ yoxdur, ona görə siyahılarına sənin öz yerin kimi, bu adla düşür.",
-    "en": "Tallinn Tastebuds does not have this place yet, so it goes on your lists as your own, under this name.",
-    "et": "Tallinn Tastebudsil seda kohta veel pole, nii et see läheb sinu nimekirjadesse sinu enda kohana, selle nime all.",
-    "ru": "На Tallinn Tastebuds этого места ещё нет, поэтому оно попадёт в ваши списки как ваше собственное, под этим названием."
-  },
-  "listPlaceName": {
-    "az": "Yerin adı",
-    "en": "Name of the place",
-    "et": "Koha nimi",
-    "ru": "Название места"
-  },
-  "listWaiting": {
-    "az": "Şəbəkə olanda göndəriləcək",
-    "en": "Sent when there is signal",
-    "et": "Saadetakse, kui levi on",
-    "ru": "Отправится, когда будет связь"
-  },
-  "listsCreate": {
-    "az": "Siyahını yarat",
-    "en": "Make the list",
-    "et": "Loo nimekiri",
-    "ru": "Создать список"
-  },
-  "listsErrFull": {
-    "az": "Bir siyahının saxlaya biləcəyi yer sayı bu qədərdir.",
-    "en": "That is as many places as one list can hold.",
-    "et": "Rohkem kohti üks nimekiri ei hoia.",
-    "ru": "Больше мест один список не держит."
-  },
-  "listsErrGeneric": {
-    "az": "Alınmadı. Yenidən yoxla.",
-    "en": "That did not go through. Try again.",
-    "et": "See ei läinud läbi. Proovi uuesti.",
-    "ru": "Не получилось. Попробуйте ещё раз."
-  },
-  "listsErrSignedOut": {
-    "az": "Hesabdan çıxmısan. Yenidən daxil ol, siyahı yerindədir.",
-    "en": "You have been signed out. Sign in again and the list is still there.",
-    "et": "Sind logiti välja. Logi uuesti sisse, nimekiri on alles.",
-    "ru": "Вы вышли из аккаунта. Войдите снова — список на месте."
-  },
-  "listsErrTitle": {
-    "az": "Siyahının adı olmalıdır.",
-    "en": "A list needs a name.",
-    "et": "Nimekirjal peab olema nimi.",
-    "ru": "У списка должно быть название."
-  },
-  "listsErrTooMany": {
-    "az": "Bir hesabın saxlaya biləcəyi siyahı sayı bu qədərdir.",
-    "en": "That is as many lists as one account can hold.",
-    "et": "Rohkem nimekirju üks konto ei hoia.",
-    "ru": "Больше списков один аккаунт не держит."
-  },
-  "listsNewName": {
-    "az": "Yeni siyahının adı",
-    "en": "Name of the new list",
-    "et": "Uue nimekirja nimi",
-    "ru": "Название нового списка"
-  },
-  "listsNone": {
-    "az": "Hələ siyahı yoxdur. Birini yarat və doldurmağa başla.",
-    "en": "No lists yet. Make one and start filling it.",
-    "et": "Ühtegi nimekirja veel pole. Tee üks ja hakka täitma.",
-    "ru": "Списков пока нет. Создайте список и начните наполнять."
-  },
-  "listsSaveDone": {
-    "az": "Yadda saxlanıldı",
-    "en": "Saved",
-    "et": "Salvestatud",
-    "ru": "Сохранено"
   },
   "locOffTitle": {
     "az": "Məkan söndürülüb",
@@ -1043,6 +929,54 @@
     "et": "1 sõit ootab saatmist. See läheb ise teele, kui ühendus on olemas.",
     "ru": "1 поездка ждёт отправки. Она уйдёт сама, когда появится связь."
   },
+  "rideShare": {
+    "az": "Gedişi paylaş",
+    "en": "Share ride",
+    "et": "Jaga sõitu",
+    "ru": "Поделиться поездкой"
+  },
+  "rideShareFailed": {
+    "az": "Saxlamaq olmadı — Ayarlarda Rattatee-yə şəkil əlavə etməyə icazə ver.",
+    "en": "Could not save — allow Rattatee to add photos in Settings.",
+    "et": "Ei saanud salvestada — luba Rattateel seadetes fotosid lisada.",
+    "ru": "Не удалось сохранить — разрешите Rattatee добавлять фото в Настройках."
+  },
+  "rideShareKm": {
+    "az": "kilometr sürüldü",
+    "en": "kilometres ridden",
+    "et": "läbitud kilomeetrit",
+    "ru": "километров проехано"
+  },
+  "rideShareMessage": {
+    "az": "Rattatee ilə gedişim",
+    "en": "My ride with Rattatee",
+    "et": "Minu sõit Rattateega",
+    "ru": "Моя поездка с Rattatee"
+  },
+  "rideShareSave": {
+    "az": "Şəkillərə saxla",
+    "en": "Save to Photos",
+    "et": "Salvesta fotodesse",
+    "ru": "Сохранить в Фото"
+  },
+  "rideShareSaved": {
+    "az": "Saxlanıldı",
+    "en": "Saved",
+    "et": "Salvestatud",
+    "ru": "Сохранено"
+  },
+  "rideShareSend": {
+    "az": "Paylaş…",
+    "en": "Share…",
+    "et": "Jaga…",
+    "ru": "Поделиться…"
+  },
+  "rideShareSwipe": {
+    "az": "Başqa görünüş üçün sürüşdür",
+    "en": "Swipe for another style",
+    "et": "Libista, et valida teine kujundus",
+    "ru": "Листайте, чтобы выбрать другой вид"
+  },
   "searchKindApple": {
     "az": "Apple Xəritələr",
     "en": "Apple Maps",
@@ -1132,6 +1066,12 @@
     "en": "active time",
     "et": "aktiivne aeg",
     "ru": "активное время"
+  },
+  "statArea": {
+    "az": "sahə",
+    "en": "area",
+    "et": "pindala",
+    "ru": "площадь"
   },
   "statAverage": {
     "az": "orta",
@@ -1636,5 +1576,41 @@
     "en": "too short",
     "et": "liiga lühike",
     "ru": "слишком коротко"
+  },
+  "mapPickRow": {
+    "az": "Xəritədə seç",
+    "en": "Choose on map",
+    "et": "Vali kaardil",
+    "ru": "Выбрать на карте"
+  },
+  "mapPickHint": {
+    "az": "Nişanı istədiyin yerə qoymaq üçün xəritəni sürüşdür",
+    "en": "Move the map to put the pin where you want",
+    "et": "Liiguta kaarti, kuni nõel on õiges kohas",
+    "ru": "Двигайте карту, чтобы поставить точку"
+  },
+  "mapPickStart": {
+    "az": "Başlanğıc nöqtəsi et",
+    "en": "Set as start",
+    "et": "Määra alguseks",
+    "ru": "Начать отсюда"
+  },
+  "statsNonePast": {
+    "az": "Gediş yoxdur",
+    "en": "No rides",
+    "et": "Sõite pole",
+    "ru": "Поездок нет"
+  },
+  "statsEarlier": {
+    "az": "Əvvəlki",
+    "en": "Earlier",
+    "et": "Varasem",
+    "ru": "Раньше"
+  },
+  "statsLater": {
+    "az": "Sonrakı",
+    "en": "Later",
+    "et": "Hilisem",
+    "ru": "Позже"
   }
 }

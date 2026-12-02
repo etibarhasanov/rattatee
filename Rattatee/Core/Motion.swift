@@ -1,7 +1,7 @@
 import CoreMotion
 import Foundation
 
-/// Which stretches of a ride were not ridden: walked, run, or driven.
+/// Which stretches of a ride were not ridden: walked or run.
 ///
 /// WHY IT IS ASKED ONCE, AT FINISH
 ///
@@ -26,16 +26,33 @@ import Foundation
 ///
 /// WHAT COUNTS AS NOT RIDING
 ///
-/// A stretch the phone was at least fairly sure was walking, running or
-/// driving, and not cycling, lasting `shortest` or more — so a few seconds
-/// of "walking" at a slow corner, which the coprocessor does say, are
-/// ridden. Still and unknown are ridden: a red light is part of a ride.
+/// A stretch the phone was at least fairly sure was walking or running, and
+/// not cycling, lasting `shortest` or more — so a few seconds of "walking"
+/// at a slow corner, which the coprocessor does say, are ridden. Still and
+/// unknown are ridden: a red light is part of a ride.
 ///
 /// And a walk faster than `walkingFastest` is not a walk. Cycling is the
 /// activity the coprocessor is least sure of with the phone in a pocket, and
 /// the GPS knows better: if the points of a "walking" stretch went by at
-/// bike speed, they are kept. Driving is not checked that way — a bike in
-/// a car is not a bike route at any speed.
+/// bike speed, they are kept.
+///
+/// DRIVING IS NOT ASKED ABOUT
+///
+/// Until 2026-12-01 a stretch the coprocessor called driving was set aside
+/// too, and never held against the GPS: a bike in a car is not a bike route
+/// at any speed. But a bike among cars is one, and the coprocessor cannot
+/// tell them apart. That evening the owner rode 1.4 km through the middle
+/// of Tallinn, waiting at two lights with the traffic, and 500 m of it at
+/// 10 km/h came off as "by train or car": the save said 1.0 km at 7.9 km/h,
+/// the line went up with a hole in it, and the website, with no run of it
+/// long enough to keep, counted none of it. The owner's words: the app
+/// does not decide — it sends the ride, and the backend, which sees every
+/// ride, can analyse it and decide. So what the coprocessor says of
+/// driving is not read. What is too fast for a bike is still carried and
+/// never sent, from the points alone (`Store.jump`, `Timeline.runs`); a
+/// car slower than that is sent as riding, and is the website's to tell —
+/// its average past the fastest a ride may have is refused there as it
+/// always was.
 ///
 /// With no coprocessor, or the question refused under Settings, there is
 /// nothing to ask and no walk is set aside. A train and a stop are found
@@ -67,8 +84,6 @@ enum Motion {
     struct Stretch: Equatable {
         var from: Double
         var to: Double
-        /// Driven rather than walked or run: not checked against the GPS.
-        var driven: Bool
     }
 
     /// The stretches between `from` and `to` that were not ridden, by the
@@ -83,8 +98,7 @@ enum Motion {
         }
         return stretches(activities.map {
             Noted(start: $0.startDate.timeIntervalSince1970,
-                  away: ($0.walking || $0.running || $0.automotive) && !$0.cycling && $0.confidence != .low,
-                  driven: $0.automotive)
+                  away: ($0.walking || $0.running) && !$0.cycling && $0.confidence != .low)
         }, until: to.timeIntervalSince1970)
     }
 
@@ -92,7 +106,6 @@ enum Motion {
     struct Noted {
         var start: Double
         var away: Bool
-        var driven: Bool
     }
 
     /// Runs of "away" joined into stretches, each ending where the next
@@ -103,11 +116,11 @@ enum Motion {
         for (k, n) in noted.enumerated() where n.away {
             let to = k + 1 < noted.count ? noted[k + 1].start : end
             guard to > n.start else { continue }
-            if var last = found.last, last.to >= n.start, last.driven == n.driven {
+            if var last = found.last, last.to >= n.start {
                 last.to = to
                 found[found.count - 1] = last
             } else {
-                found.append(Stretch(from: n.start, to: to, driven: n.driven))
+                found.append(Stretch(from: n.start, to: to))
             }
         }
         return found.filter { $0.to - $0.from >= shortest }
@@ -117,7 +130,6 @@ enum Motion {
     /// whose points went by at bike speed was a ride the phone misread.
     static func notRidden(_ stretches: [Stretch], by points: [Point]) -> [Stretch] {
         stretches.filter { s in
-            if s.driven { return true }
             let inside = points.filter { $0.t >= s.from && $0.t <= s.to }
             guard let first = inside.first, let last = inside.last, last.t > first.t else { return true }
             return Geo.length(inside) / (last.t - first.t) <= walkingFastest

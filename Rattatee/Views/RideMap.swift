@@ -70,8 +70,12 @@ import SwiftUI
 /// asked for what Waze and Google's map do.
 ///
 /// So setting off — Start, Go, Resume, Keep riding — glides the map to the
-/// riding view: the rider in the middle and `street` metres of street
-/// across the screen, turned and tilted as the rider left it. And each time
+/// riding view: the rider in the middle, `street` metres of street across
+/// the screen, tilted `tilt` degrees towards the horizon and turned with
+/// the phone, so what is ahead is up the screen. That last is the owner's
+/// word on 2026-12-02: it should look like navigation, as in Waze or
+/// Google's map; until then it was 500 m across, flat and north up, as the
+/// rider had left it, and read as a map with a dot on it. And each time
 /// the phone is opened on a ride being recorded — unlocked, or the app
 /// brought back to the front — the map is put there again, at once and
 /// with no glide, so it is where the rider is by the time they look. In
@@ -352,8 +356,9 @@ struct MapLine {
 ///
 /// How often: a screen is about a dozen pictures. Riding with the map
 /// following, at 17 km/h and the riding view's zoom (`street`), a new row
-/// of four comes into view every minute or so — some two hundred an hour
-/// the first time along a street, and none the second. With the screen off
+/// comes into view every half minute or so — some four hundred an hour
+/// the first time along a street, and none the second; two hundred until
+/// the riding view came closer on 2026-12-02. With the screen off
 /// the map is not drawn and nothing is asked.
 ///
 /// The address is as CyclOSM publishes it for its lite layer. It was
@@ -652,16 +657,20 @@ private struct MapCanvas: UIViewRepresentable {
         /// place it drew, in seconds: it says so a moment after the finger
         /// lifts, once it is sure a tap was not the first of two.
         static let sameTouch: TimeInterval = 0.6
-        /// How much street is across the screen while riding, in metres.
-        /// Half a kilometre is the best part of a minute's riding ahead of
-        /// the dot whichever way the street runs, so the next turn is on
-        /// the screen by the time it is said, and the streets still have
-        /// their names. It is also about as close as the bike paths' sum
-        /// allows: one of their pictures is some 300 m of Tallinn at about
-        /// this zoom, a new row a minute at 17 km/h, and much closer the
-        /// map asks for the next size down, four to each of these
-        /// (`BikePaths`). The owner's to change, with that in mind.
-        static let street: CLLocationDistance = 500
+        /// How much street is across the screen while riding, in metres,
+        /// at the dot. A quarter of a kilometre is a navigation app's zoom:
+        /// the street being ridden and the next corner, close enough to
+        /// read which way it goes. Tilted, more of the way ahead is on the
+        /// screen than across it. It was 500 until 2026-12-02, which was
+        /// about the zoom the bike paths' sum was made at; this close they
+        /// come a size down, four pictures to each of those, about twice as
+        /// many an hour as `BikePaths` says — for the riders who switch
+        /// them on, which a new install has not.
+        static let street: CLLocationDistance = 250
+        /// How far the riding view leans towards the horizon, in degrees
+        /// from looking straight down: Waze's and Google's lean, near
+        /// enough, which puts the way ahead up the screen.
+        static let tilt: CGFloat = 45
         /// How long a glide to the riding view may take, in seconds, before
         /// the map is put there anyway (`land`).
         static let glideAtMost: TimeInterval = 2.5
@@ -837,6 +846,18 @@ private struct MapCanvas: UIViewRepresentable {
                 looking = nowLooking
             }
             if !canvas.near { owed = false }
+            // Leaving the riding view — paused, or the ride over — lays the
+            // map flat and north up again before anything is framed: the
+            // whole of a ride is a map to read, not a way to follow.
+            if near && !canvas.near {
+                glide = nil
+                if map.userTrackingMode != .none { map.setUserTrackingMode(.none, animated: false) }
+                if let flat = map.camera.copy() as? MKMapCamera {
+                    flat.pitch = 0
+                    flat.heading = 0
+                    map.setCamera(flat, animated: false)
+                }
+            }
             // The first time the map has no size yet, and a frame set now
             // is a frame of nothing: `SizedMap` aims it when it has one.
             guard let was = follow else { return }
@@ -885,14 +906,18 @@ private struct MapCanvas: UIViewRepresentable {
         }
 
         /// The riding view: the rider in the middle, `street` metres of
-        /// street across the screen, and the map following from there.
+        /// street across the screen, tilted `tilt`, and the map following
+        /// from there, turned with the phone.
         ///
         /// The map is moved first and told to follow after, in that order,
         /// because following alone keeps the zoom it finds and moving the
         /// map by hand stops it following. The zoom is set as a share of
-        /// what is across the screen now — the camera twice as near shows
-        /// half as much — which leaves the map turned and tilted as the
-        /// rider had it, and needs nothing known about the camera's lens.
+        /// what is across the screen now through its middle — the camera
+        /// twice as near shows half as much, tilted or not — which needs
+        /// nothing known about the camera's lens. Following with the
+        /// heading turns it by the phone's compass, as Apple's own map does
+        /// for somebody walking: on the handlebars that is the way the bike
+        /// points, and in a pocket nobody is looking.
         ///
         /// A glide is the map's own, and it does not say when it is over
         /// in any way that can be counted on: the map says its region has
@@ -921,11 +946,12 @@ private struct MapCanvas: UIViewRepresentable {
             let across = left.distance(to: right)
             camera.centerCoordinate = at
             if across.isFinite, across > 0 { camera.centerCoordinateDistance *= Self.street / across }
+            camera.pitch = Self.tilt
 
             guard animated else {
                 glide = nil
                 map.setCamera(camera, animated: false)
-                map.setUserTrackingMode(.follow, animated: false)
+                map.setUserTrackingMode(.followWithHeading, animated: false)
                 return
             }
             // Not following on the way there: the next fix would pull the
