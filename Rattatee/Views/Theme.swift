@@ -212,6 +212,26 @@ extension ButtonStyle where Self == BigButtonStyle {
     static var bigQuiet: BigButtonStyle { BigButtonStyle(filled: false) }
 }
 
+/// The small quiet button at the end of a row under the riding numbers —
+/// *New way* (`AwayRow`): as tall as the row's icon, the accent on the
+/// quiet ground, so it is there to press and not the thing to look at.
+struct RowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.bold))
+            .lineLimit(1)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .foregroundStyle(Theme.accent)
+            .background(Theme.wash, in: RoundedRectangle(cornerRadius: 12))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+extension ButtonStyle where Self == RowButtonStyle {
+    static var row: RowButtonStyle { RowButtonStyle() }
+}
+
 /// The card at the foot of the Record tab, over the map.
 struct SheetCard<Content: View>: View {
     @ViewBuilder var content: Content

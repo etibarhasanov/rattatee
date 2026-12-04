@@ -380,9 +380,17 @@ enum Geo {
             later = p
         }
         guard let from = found else { return nil }
+        return bearing(from, end)
+    }
+
+    /// Which way one point lies from another, in whole degrees from north,
+    /// however far apart they are: the way a line is going between two of
+    /// its points (`heading`), and the way to a place from where the rider
+    /// is (`AwayRow`).
+    static func bearing(_ from: Point, _ to: Point) -> Int {
         let rad = Double.pi / 180
-        let east = (end.lng - from.lng) * cos((from.lat + end.lat) / 2 * rad)
-        let north = end.lat - from.lat
+        let east = (to.lng - from.lng) * cos((from.lat + to.lat) / 2 * rad)
+        let north = to.lat - from.lat
         return (Int((atan2(east, north) / rad).rounded()) + 360) % 360
     }
 

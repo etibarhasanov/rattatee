@@ -53,12 +53,17 @@ designed with its frequency in mind before it is written:
    everything else.
 6. **Rerouting is asked when the rider has plainly left the way, and is
    bounded by time.** Riding, a new way is asked for at once from a rider
-   riding away from the old one — `leaving` — or 150 m off it, and after
-   twenty seconds ridden beside it — `lostSeconds` — and never sooner than
-   thirty seconds after the last was asked, answered or not —
-   `rerouteEvery`, all in `Core/Store.swift`. 120 requests a ridden hour at
-   the very worst, from a rider who never rides the way they are given,
-   and one for each time an ordinary rider leaves the way;
+   riding away from the old one where it turns — `leaving`, `Way.turns` —
+   or 150 m off it, and after twenty seconds ridden off it that were not
+   beside it going the same way — `lostSeconds`, `beside` — and never
+   sooner than thirty seconds after the last was asked, answered or not —
+   `rerouteEvery`, all in `Core/Store.swift`. A street beside the way asks
+   nothing, the last 300 m to the place ask nothing, and each new way the
+   rider does not ride doubles the wait for the next, to four minutes —
+   `wait`, FEWER NEW WAYS, AND FEWER WORDS there, from 2026-12-04. So a
+   rider who never rides the way they are given asks seventeen times a
+   ridden hour, where it was 120, which is still the ceiling nothing
+   passes; and *New way* on the row is one request a press, by a person.
    WHAT IT ASKS, IN REQUESTS A RIDDEN HOUR there is the sum. On a train or
    in a car — the phone measuring itself past 40 km/h, `carriedSpeed` —
    nothing is asked, and riding again one new way is. Until 2026-11-24 the
