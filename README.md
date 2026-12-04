@@ -516,39 +516,63 @@ nothing to follow, and the owner's words for it were that it is said so
 early, that somebody being rerouted needs to be told so, and that a
 parallel street should still be fine.
 
-So the last few points say what the rider is doing. **Riding away** —
-thirty-five metres from the way or more, and further from it with nearly
-every metre ridden, two points running — is a turn missed or one taken on
-purpose, and the new way is asked at once: fifty or sixty metres past the
-corner, ten seconds or so. **Beside the way** — more than sixty metres
-from it and not getting further, the next street over or a path across a
-park — nothing is said, the row says "You're off the way · 80 m from it",
-and after twenty seconds of riding there the new way is asked, so the
-turns are for the street the rider is on; 150 m from the way it is asked
-at once. They are seconds of riding: standing at a shop or at a light a
-street over is not counted, and a rider who stops off the way and comes
-back keeps the way they had. **Backwards** along the way for forty metres,
-the voice says "Going the wrong way", since turning round is the rider's
-to do; ridden on to eighty, a new way the way they are going. And a rider
-off the way they were given but **on another** the website answered — the
-others on the card before the ride — is simply on that one, with nothing
-asked.
+So the last few points say what the rider is doing. **Riding away where
+the way turns** — thirty-five metres from the way or more, further from it
+with nearly every metre ridden, two points running, at a corner of it — is
+a turn missed or declined, and the new way is asked at once: fifty or
+sixty metres past the corner, ten seconds or so. **Beside the way, going
+the same way** — more than sixty metres from it and less than 150, moving
+along it or back towards it, the next street over or a path across a park
+— nothing is said and nothing is asked, however long it lasts. **Neither**
+— turned down a side street off a way that goes straight on, or back the
+way they came on the next street over — a new way after twenty seconds of
+riding like that in a row, or at once 150 m from the way. They are seconds
+of riding: standing at a shop or at a light a street over is not counted,
+and a rider who stops off the way and comes back keeps the way they had.
+**Backwards** along the way for forty metres, the voice says "Going the
+wrong way", since turning round is the rider's to do; ridden on to eighty,
+a new way the way they are going. And a rider off the way they were given
+but **on another** the website answered — the others on the card before
+the ride — is simply on that one, with nothing asked and nothing said but
+its turns.
 
-Each time, the voice says "Rerouting" as the new way is asked for or
-taken, once, and when it has come what it begins with: its first corner
-as any way's is, where that is within two hundred metres or so, and "Go
-straight" where it is not, so "Rerouting" is never the last word. A new
-way answered after a train or a bus has pulled out with the rider on it
-is not taken. "You're
-off the way" is kept for the one time it is all there is to say: a new way
-was asked and none came back. Then the row says "No new way yet" and it
-asks again thirty seconds later, quietly — and never sooner than thirty
-seconds after it last asked, answered or not, which is a hundred and
-twenty requests a ridden hour at the very worst, as it was
-(`Store.rerouteEvery`). What it costs is one request for each time a rider
-leaves the way, where one who was back within half a minute used to ask
-nothing. Riding on past the place itself, within 150 m of it, is arriving
-and asks nothing at once. The question carries
+The voice says "Rerouting" as a new way is asked for, once, and when it
+has come what it begins with: its first corner as any way's is, where that
+is within two hundred metres or so, and "Go straight" where it is not, so
+"Rerouting" is never the last word. A new way answered after a train or a
+bus has pulled out with the rider on it is not taken. "You're off the way"
+is kept for the one time it is all there is to say: a new way was asked
+aloud and none came back. Then the row says "No new way yet" and it asks
+again later, quietly — and never sooner than thirty seconds after it last
+asked, answered or not (`Store.rerouteEvery`). Riding on past the place
+itself, within 150 m of it, is arriving and asks nothing at once.
+
+**Fewer new ways, and fewer words.** From 2026-11-28 every leaving was a
+new way and a "Rerouting", and the owner's word on 2026-12-04 was that it
+says it so many times: on a parallel street, or close to the place, it
+could reroute less, or a button could appear. It is all three. A street
+beside the way asks nothing, as above, and turning off a way that goes
+straight on — which is how a rider gets to the next street over — no
+longer asks 50 m down the side street. "Rerouting" is for a way that was
+being followed: a new way the app asked for counts against the rider until
+they have ridden 200 m of a way, and while one does the next is asked
+without a word and arrives without one, its turns said when the rider is
+on it. Each new way not ridden doubles the wait for the next — thirty
+seconds, a minute, two, then four — so somebody who never rides the way
+they are given is asked for seventeen times in a ridden hour, where it was
+a hundred and twenty. After two of them the rider is going their own way.
+And within 300 m of the place, with no more than 600 m of the way left —
+so not across a river or a railway from it — no new way is asked at all.
+
+Off the way with nothing being asked, the row is an arrow and how far:
+*Back to the way*, or, nearly there or going their own way, *Straight to
+the place*, as the crow flies. At its end is a button, *New way*, which
+asks from where the ride is — setting off the way the rider is going, or
+with no heading from one who has stopped to press it, which is the
+website's better answer, the quiet ways and the ridden one. Nothing
+depends on it, since the phone is in a pocket; it is for the rider who has
+stopped to look. It says nothing, and it is one request a press
+(`Store.beside`, `Store.wait`, `Store.newWay`, `AwayRow`). The question carries
 which way the rider is going — `heading`, worked out from the last thirty
 metres of the ride — and the website answers a way that sets off that way,
 so somebody who rode on past "Going the wrong way" is taken on from where

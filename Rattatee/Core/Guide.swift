@@ -254,12 +254,14 @@ final class Guide {
         say([.getOff], L.t("trainGetOff", ["to": train.to]))
     }
 
-    /// A new way is being asked for, or another of the ways on the phone
-    /// has just become the way: "Rerouting", said by the Store once for
-    /// each time the rider leaves a way. The owner's word on 2026-11-28 —
-    /// somebody being rerouted needs to be told so — where until then the
-    /// new way arrived unannounced and its first turn was the first they
-    /// heard of it.
+    /// A new way is being asked for: "Rerouting", said by the Store once
+    /// for each time the rider leaves a way they were following. The
+    /// owner's word on 2026-11-28 — somebody being rerouted needs to be
+    /// told so — where until then the new way arrived unannounced and its
+    /// first turn was the first they heard of it; and on 2026-12-04, that
+    /// it was said so many times. So not for a new way after one the rider
+    /// did not ride, nor for another of the ways already on the phone
+    /// (FEWER NEW WAYS, AND FEWER WORDS in Store.swift).
     func rerouting() {
         guard voice else { return }
         say([.rerouting], L.t("lostRerouting"))
@@ -267,7 +269,7 @@ final class Guide {
 
     /// The new way is here: what it begins with is said at the first point
     /// kept on it (`found`). Called after `forget`, which the new way's
-    /// taking is.
+    /// taking is, and only where "Rerouting" was said.
     func rerouted() {
         fresh = true
     }

@@ -516,6 +516,11 @@ struct RideDash: View {
                 TrainRow(title: L.t("trainTake", ["sign": train.sign]),
                          words: L.t("trainLeaves", ["at": train.at, "to": train.to]))
                     .padding(.top, 10)
+            } else if let away {
+                // Off the way with nothing being asked: an arrow and a
+                // button, in place of the news there is none of.
+                Divider().overlay(Theme.hairline).padding(.top, 10)
+                AwayRow(metres: away.metres, turn: away.turn, toPlace: away.toPlace).padding(.top, 10)
             } else if let lost = store.goal?.lost {
                 Divider().overlay(Theme.hairline).padding(.top, 10)
                 LostRow(lost: lost).padding(.top, 10)
@@ -631,6 +636,26 @@ struct RideDash: View {
         return (spot.off, Geo.heading(ride.points).map { Double(toward - $0) })
     }
 
+    /// Where the rider is off the way and the app is not asking for a new
+    /// one this moment: how far the way is, or the place itself where the
+    /// row points there (`Lost.toPlace`), and how far round from the way
+    /// they are going it lies — nil, as for `join`, where the ride has not
+    /// gone far enough to say. Not while a new way is being asked, which is
+    /// `LostRow`'s to say; nor after one was asked and none came back,
+    /// unless the row points at the place, where no other is coming; nor on
+    /// a train or in a car, where there is no way to ride back to.
+    private var away: (metres: Double, turn: Double?, toPlace: Bool)? {
+        guard let goal = store.goal, let lost = goal.lost, lost.kind == .off, !lost.finding,
+              lost.failed == nil || lost.toPlace, !store.carried,
+              case .found(let way) = goal.way, let last = ride.points.last else { return nil }
+        let to = lost.toPlace ? goal.spot.coordinate : way.place(of: last.coordinate).at
+        let there = Point(lat: to.latitude, lng: to.longitude, t: 0, acc: 0)
+        // `Geo.bearing` and not `Geo.heading`, which stops at a gap: the
+        // place is often further off than that.
+        let turn = Geo.heading(ride.points).map { Double(Geo.bearing(last, there) - $0) }
+        return (Geo.metres(last, there), turn, lost.toPlace)
+    }
+
     private func line(_ recording: Bool) -> String {
         if !recording { return L.t("ridePausedLine") }
         return ride.points.isEmpty ? L.t("rideWaiting") : L.t("rideRecording")
@@ -729,11 +754,53 @@ struct TrainRow: View {
     }
 }
 
-/// In the turn row's place while the rider is off the way or riding it
-/// backwards: what has happened, and then that a new way is being looked
-/// for — which happens by itself, so there is nothing here to press. The
-/// icon is on the quiet ground rather than the accent: it is news, not an
-/// instruction.
+/// In the turn row's place while the rider is off the way and no new one
+/// is being asked for: on the next street over, turned down a side street,
+/// nearly there, or going their own way after new ways they did not ride
+/// (FEWER NEW WAYS, AND FEWER WORDS in Store.swift). An arrow and how far,
+/// as `JoinRow` is — back to the way, on the accent, or, where the row
+/// points at the place, straight to it, on the quiet ground, since that
+/// arrow is the crow's and not a street. And at the end a button, *New
+/// way*, which asks for one from here (`Store.newWay`): the one thing on
+/// this screen's top to press, for a rider who has stopped to look. Nothing
+/// here is said aloud.
+struct AwayRow: View {
+    @Environment(Store.self) private var store
+    let metres: Double
+    let turn: Double?
+    let toPlace: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.up")
+                    .font(.title2.weight(.bold))
+                    .rotationEffect(.degrees(turn ?? 0))
+                    .foregroundStyle(toPlace ? Theme.accent : Theme.onAccent)
+                    .frame(width: 44, height: 44)
+                    .background(toPlace ? Theme.wash : Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L.distance(metres)).font(.title3.weight(.bold)).monospacedDigit()
+                        .foregroundStyle(Theme.ink)
+                    Text(toPlace ? L.t("awayPlace") : L.t("joinWay"))
+                        .font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button(L.t("awayNew")) { store.newWay() }
+                .buttonStyle(.row)
+        }
+    }
+}
+
+/// In the turn row's place while a new way is being asked for, when one
+/// was asked and none came back, on a train far from the way, or riding
+/// the way backwards: what has happened — which mends itself, so there is
+/// nothing here to press. The icon is on the quiet ground rather than the
+/// accent: it is news, not an instruction. Off the way with nothing being
+/// asked, the row is `AwayRow`'s.
 struct LostRow: View {
     let lost: Lost
 

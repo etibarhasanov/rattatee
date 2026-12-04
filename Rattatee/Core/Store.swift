@@ -414,6 +414,7 @@ final class Store {
         goal.astray = 0
         goal.trail = []
         goal.leaving = 0
+        goal.followed = 0
         goal.adrift = 0
         goal.railAlong = nil
         goal.atStation = false
@@ -442,37 +443,52 @@ final class Store {
     /// So what the rider is doing is read from the last few points, and
     /// not from a clock alone:
     ///
-    /// - RIDING AWAY (`leaving`). Further from the way with nearly every
-    ///   metre ridden: a turn missed, or one taken that the way does not
-    ///   take. A new way is asked at once — two such points, 50 to 60 m
-    ///   past the corner and ten seconds or so, where it was 150 to 220 m.
-    /// - BESIDE IT. Further than `Way.astray` and not getting further: the
-    ///   next street over, a path across a park. Nothing is said. A new
-    ///   way is asked after `lostSeconds` of riding there, so the turns are
-    ///   for the street the rider is on, or at once `farOff` from the way.
+    /// - RIDING AWAY WHERE THE WAY TURNS (`leaving`, `Way.turns`). Further
+    ///   from the way with nearly every metre ridden, at a corner of it: a
+    ///   turn missed, or declined. A new way is asked at once — two such
+    ///   points, 50 to 60 m past the corner and ten seconds or so, where it
+    ///   was 150 to 220 m.
+    /// - BESIDE IT, GOING THE SAME WAY (`beside`). Further than `Way.astray`
+    ///   and nearer than `farOff`, moving along the way or back towards it:
+    ///   the next street over, a path across a park. Nothing is said and,
+    ///   since 2026-12-04, nothing is asked, for as long as it lasts —
+    ///   FEWER NEW WAYS, AND FEWER WORDS, below. Until then a new way was
+    ///   asked after `lostSeconds` there.
+    /// - NEITHER. Off a way that goes straight on, and not along it: turned
+    ///   down a side street, back the way they came on the next one over.
+    ///   A new way after `lostSeconds` of riding like that in a row, or at
+    ///   once `farOff` from the way.
     /// - BACKWARDS along it. "Going the wrong way" at `backSoon`, as ever,
     ///   since turning round is the rider's to do; ridden on to `farBack`,
     ///   a new way the way they are going.
     /// - ON ANOTHER of the ways the website answered (`another`): that one
-    ///   is the way, and nothing is asked.
+    ///   is the way, and nothing is asked or said. The rider chose it.
     ///
-    /// Each of them says "Rerouting" as the way changes or is asked for
-    /// (`Guide.rerouting`), once for each time the rider leaves a way.
-    /// "You're off the way" is said only when a new way was asked and none
-    /// came back (`reroute`).
+    /// "Rerouting" is said as a new way is asked for (`Guide.rerouting`),
+    /// once for each time the rider leaves a way they were following, and
+    /// not for a new way after one they did not ride — below. "You're off
+    /// the way" is said only when a new way was asked aloud and none came
+    /// back (`reroute`).
     ///
     /// WHAT IT ASKS, IN REQUESTS A RIDDEN HOUR
     ///
     /// One request each time, the website's question with a `heading`: the
     /// router's own way, no row read for it, and two rows by key for a
     /// rider who is signed in. Never sooner than `rerouteEvery` after the
-    /// last, whichever rule asks, so 120 a ridden hour at the very worst,
-    /// from somebody who never once rides the way they are given — the
-    /// ceiling it had. What moves is the ordinary ride: it asks once for
-    /// each time its rider leaves the way, where a rider back within
-    /// thirty seconds and never 150 m off used to ask nothing. A corner
-    /// cut or a shop within `leavingFrom` of the way still asks nothing,
-    /// and neither does standing anywhere.
+    /// last, whichever rule asks, so 120 a ridden hour is the ceiling
+    /// nothing passes, as it was. Since 2026-12-04 the rider it was
+    /// written for is nowhere near it: somebody who never once rides the
+    /// way they are given is asked for at thirty seconds, a minute, two,
+    /// and every four from then on (`wait`) — seventeen in the hour, where
+    /// it was 120. The most a rider can make it ask is by riding
+    /// `followFor` of every new way and then leaving it at a corner, which
+    /// is about one a minute. The ordinary ride asks once for each time
+    /// its rider misses a turn or rides off somewhere else, and nothing
+    /// for a street beside the way or the last `nearPlace` to the place. A
+    /// corner cut or a shop within `leavingFrom` of the way still asks
+    /// nothing, and neither does standing anywhere. *New way* on the row
+    /// is a person asking: one request a press, never while one is out
+    /// and never within `pressEvery` of the last (`newWay`).
 
     /// Points in a row further than `Way.astray` from the line, or riding
     /// away from it, before it counts: one is the phone's fix wandering,
@@ -513,6 +529,97 @@ final class Store {
     /// and twenty requests a ridden hour at the very worst, from somebody
     /// who never once rides the way they are given.
     static let rerouteEvery: TimeInterval = 30
+
+    /// FEWER NEW WAYS, AND FEWER WORDS
+    ///
+    /// From 2026-11-28 every time a rider left the way a new one was asked
+    /// and "Rerouting" was said, and the owner's word on 2026-12-04 was
+    /// that it says it so many times: on a parallel street, or getting
+    /// close to the place, it could reroute less, or a button could appear.
+    /// Three things made it so many. A street beside the way was a new way
+    /// after twenty seconds. A new way asked mid-ride is the router's own,
+    /// not the quiet one chosen on the card, so at the next corner it goes
+    /// back to the router's street, the rider rides straight on, and that
+    /// is leaving again. And nothing remembered that the last new way was
+    /// not ridden, so somebody going their own way heard it every half
+    /// minute to the door.
+    ///
+    /// - A STREET BESIDE THE WAY ASKS NOTHING. Leg by leg, nearer than
+    ///   `farOff` and either moving along the way — the nearest spot on it
+    ///   forward by `besideShare` of what was ridden — or coming back
+    ///   towards it by as much (`beside`). The clock that asks a new way
+    ///   after `lostSeconds` counts only the legs that are neither, and
+    ///   starts again at every one that is. Back on the way the turns go
+    ///   on, and nothing was asked at all.
+    /// - AND GETTING THERE ASKS NOTHING AT ONCE. Riding away from the way
+    ///   asks at once only where the way turns (`Way.turns`): a corner
+    ///   within `cornerNear` of the nearest spot on it. Turning off a way
+    ///   that goes straight on is how a rider gets to the next street
+    ///   over, and until this they were asked for 50 m down the side
+    ///   street, before they had turned along it. Now that is the clock's,
+    ///   or `farOff`.
+    /// - "REROUTING" IS FOR A WAY THAT WAS BEING FOLLOWED. A new way the app
+    ///   asked for by itself counts against the rider until they have
+    ///   ridden `followFor` of a way (`Goal.unridden`). While one does, the
+    ///   next is asked without a word and arrives without one: its turns
+    ///   are said when the rider is on it, as any way's are.
+    /// - EACH NEW WAY NOT RIDDEN DOUBLES THE WAIT for the next (`wait`):
+    ///   thirty seconds, a minute, two, and `waitLongest` from then on.
+    /// - AFTER `ownAfter` OF THEM the rider is going their own way, and off
+    ///   the way the row points at the place, not back to a line they are
+    ///   not riding (`Lost.toPlace`). It is still asked for, that slowly,
+    ///   so the line on the map is from somewhere near where they are.
+    /// - NEARLY THERE, NOTHING. Within `nearPlace` of the place as the crow
+    ///   flies, and no more than twice that of the way left — so not across
+    ///   a river or a railway from it — no new way is asked: the rack round
+    ///   the corner, the door in the yard, the last block ridden the
+    ///   rider's own way. The row points at the place.
+    /// - AND A BUTTON, *New way*, at the end of the row wherever the app is
+    ///   holding back (`AwayRow`, `newWay`). The phone is in a pocket, so
+    ///   nothing depends on it; a rider who has stopped to look can ask.
+    ///
+    /// No new recording. All of it is the voice saying less.
+
+    /// A leg is beside the way where the nearest spot on the way moved
+    /// forward by this share of what was ridden, or the rider came this
+    /// share of it nearer the way. A street parallel to the way is all of
+    /// it; one at 45 degrees to it, seven tenths; one square to it, none.
+    ///
+    /// Tried on made-up rides, five hundred of each, a fix a second
+    /// wandering 4 m: one street over for a kilometre and a half and back
+    /// asked nothing, where it had asked every time, 50 m down the side
+    /// street; a turn missed was asked at the same 50 to 60 m as before;
+    /// a side street ridden to its end, and a fork with no corner said,
+    /// at `farOff`; back the way they came on the next street, after
+    /// `lostSeconds`. And 3 km on a street 75, 100 or 130 m from the way
+    /// asked on none of two thousand — at 100 m with the fixes wandering
+    /// 8 m as well; at 130 m with those, one fix past `farOff` asks, as it
+    /// always did.
+    static let besideShare = 0.5
+    /// A corner of the way this near the nearest spot on it, and a rider
+    /// riding away has missed that turn. Sixty, since down the other arm
+    /// of a fork the nearest spot runs on along the way as the rider does.
+    static let cornerNear: Double = 60
+    /// Ridden this far on a way, and it is being followed: the new ways
+    /// before it that were not are forgotten.
+    static let followFor: Double = 200
+    /// This many new ways in a row not ridden, and the row points at the
+    /// place.
+    static let ownAfter = 2
+    /// The longest the app waits between two new ways it asks by itself.
+    static let waitLongest: TimeInterval = 240
+    /// Nearly there: this near the place as the crow flies, with no more
+    /// than twice this of the way left.
+    static let nearPlace: Double = 300
+    /// *New way* pressed sooner than this after the website was last asked
+    /// asks nothing: a second press of the same thought.
+    static let pressEvery: TimeInterval = 5
+
+    /// How long after the last new way was asked the next may be, for a
+    /// rider who has left `unridden` of them in a row.
+    static func wait(after unridden: Int) -> TimeInterval {
+        min(waitLongest, rerouteEvery * pow(2, Double(max(0, unridden))))
+    }
     /// Faster than this, as the phone measures itself, is not a bike: a
     /// train, a bus or a car. 40 km/h, which a bike in Tallinn sees only
     /// downhill, and an Elron train between two stations is well past.
@@ -572,17 +679,30 @@ final class Store {
                 if change < 0 { goal.back -= change } else if change > 5 { goal.back = 0 }
             }
             goal.along = spot.along
+            // On the way, and that much more of it ridden — but for a leg
+            // across a gap, which was a train or a walk. `followFor` of it
+            // and the rider is following it: the new ways they did not
+            // ride are forgotten (FEWER NEW WAYS, AND FEWER WORDS).
+            if step <= Geo.gap { goal.followed += step }
+            if goal.followed >= Self.followFor { goal.unridden = 0 }
         }
         goal.astray = off ? goal.astray + 1 : 0
         // The last `leavingOver` metres and a point to spare, which is all
-        // `leaving` reads.
-        goal.trail.append(Trace(ridden: ridden, off: spot.off))
+        // `leaving` reads; `beside` reads this point and the one before.
+        let earlier = goal.trail.last
+        let trace = Trace(ridden: ridden, off: spot.off, along: spot.along)
+        goal.trail.append(trace)
         goal.trail.removeAll { ridden - $0.ridden > Self.leavingOver * 2 }
         goal.leaving = Self.leaving(goal.trail) ? goal.leaving + 1 : 0
         // Riding on past the place itself is arriving — the rack round the
         // corner, the door in the yard — and not a turn missed.
-        let there = Geo.metres(point.coordinate, goal.spot.coordinate) <= Self.farOff
+        let crow = Geo.metres(point.coordinate, goal.spot.coordinate)
+        let there = crow <= Self.farOff
+        // Riding away where the way turns is a turn missed. Riding away
+        // from a way that goes straight on is turning off it, which is how
+        // a rider gets to the next street over: that waits for the clock.
         let away = !there && goal.leaving >= Self.astrayPoints
+            && way.turns(near: spot.along, within: Self.cornerNear)
         // Once the row says so, one point off is enough to keep saying it.
         let surelyOff = away || (off && (goal.astray >= Self.astrayPoints || goal.lost != nil))
         let back = !surelyOff && !off && goal.back >= Self.backSoon
@@ -599,8 +719,15 @@ final class Store {
         let kind: Lost.Kind = back ? .back : .off
         // How long it has gone on, counted in riding: the leg to this
         // point, unless it was spent standing. Nothing to add to at the
-        // point it begins.
-        if let before, !Timeline.still(before, point) { goal.lost?.seconds += point.t - before.t }
+        // point it begins. And off the way, only the legs that were not
+        // beside it going the same way: one that was starts the count
+        // again, so a street beside the way is never a new way by the
+        // clock, however long it is.
+        if kind == .off, Self.beside(trace, after: earlier) {
+            goal.lost?.seconds = 0
+        } else if let before, !Timeline.still(before, point) {
+            goal.lost?.seconds += point.t - before.t
+        }
         if goal.lost == nil || goal.lost?.kind != kind {
             goal.lost = Lost(kind: kind, seconds: goal.lost?.seconds ?? 0, metres: spot.off, failed: goal.lost?.failed)
             // Turning round is the rider's to do, so that is said now. Off
@@ -608,42 +735,93 @@ final class Store {
             if kind == .back { guide.warn(.back) }
         }
         goal.lost?.metres = spot.off
+        // Nearly there: near the place, and not across a river from it —
+        // what is left of the way is about as short as the crow's. The
+        // way's length is only measured where the crow's is short.
+        let near = crow <= Self.nearPlace
+            && spot.off + max(0, Way.length(of: way.line) - spot.along) <= Self.nearPlace * 2
+        // Then, and for a rider going their own way, the row points at the
+        // place rather than back to the way.
+        goal.lost?.toPlace = kind == .off && (near || goal.unridden >= Self.ownAfter)
 
         // Off this way and on another the phone already has: that one is
-        // the way, with nothing asked.
+        // the way, with nothing asked and nothing said but its turns. The
+        // rider chose it.
         if kind == .off, let other = another(than: spot.off, at: point, after: before, in: goal) {
             take(other, in: &goal)
             endPicking(&goal)
             self.goal = goal
-            guide.rerouting()
-            guide.rerouted()
             return
         }
 
-        if let lost = goal.lost, !demo {
+        // Nearly there, no new way is asked: the rider can see where they
+        // are going, and the row has a button.
+        if let lost = goal.lost, !demo, !near {
             let wrong: Bool
             switch kind {
             case .off: wrong = away || spot.off >= Self.farOff || lost.seconds >= Self.lostSeconds
             case .back: wrong = goal.back >= Self.farBack
             }
-            let waited = goal.asked.map { Date().timeIntervalSince($0) >= Self.rerouteEvery } ?? true
+            let waited = goal.asked.map { Date().timeIntervalSince($0) >= Self.wait(after: goal.unridden) } ?? true
             if wrong && waited {
                 // Marked before the question goes, so the points that arrive
                 // while it is out do not ask it again.
                 goal.lost?.finding = true
                 goal.asked = Date()
-                // Said once for each time the rider leaves a way: asked
-                // again after no answer, in a tunnel or with no signal, it
-                // is asked quietly.
-                if lost.failed == nil { guide.rerouting() }
+                // Said once for each time the rider leaves a way they were
+                // following. Not after a new way they did not ride; and
+                // asked again after no answer, in a tunnel or with no
+                // signal, it is asked quietly.
+                let said = lost.failed == nil && goal.unridden == 0
+                if said { guide.rerouting() }
                 let here = point.coordinate
                 // Just off a train, the way it was going says nothing.
                 let heading = goal.alighted ? nil : Geo.heading(current?.points ?? [])
                 goal.alighted = false
-                Task { await reroute(from: here, heading: heading) }
+                Task { await reroute(from: here, heading: heading, said: said) }
             }
         }
         self.goal = goal
+    }
+
+    /// Whether the leg from `before` to `now` was ridden beside the way and
+    /// not away from it — a street parallel to it, or the way back to it:
+    /// nearer than `farOff`, and either the nearest spot on the way went
+    /// forward by `besideShare` of the leg or the rider came that much
+    /// nearer the way. Forward by more than the leg and a half is not the
+    /// rider but the nearest spot leaping to another part of a way that
+    /// passes near itself, as in `follow`.
+    static func beside(_ now: Trace, after before: Trace?) -> Bool {
+        guard let before, now.off < farOff else { return false }
+        let leg = now.ridden - before.ridden
+        guard leg > 0 else { return false }
+        let forward = now.along - before.along
+        return (forward >= besideShare * leg && forward <= leg * 1.5 + 10)
+            || before.off - now.off >= besideShare * leg
+    }
+
+    /// *New way*, pressed on the row (`AwayRow`): the way is asked from
+    /// where the ride is now, whatever `follow` is waiting for. Setting off
+    /// the way the rider is going if they are going, and with no heading
+    /// from one who has stopped to press it — which is the website's
+    /// dearer question and its better answer, the quiet ways and the ridden
+    /// one (STANDING, NOT GOING, below). Nothing is said: the rider is
+    /// looking at it. And they asked, so whatever new ways went unridden
+    /// before are forgotten, and leaving this one says "Rerouting" again.
+    ///
+    /// One request a press. Not while a new way is being asked, not within
+    /// `pressEvery` of the last time one was, and not from a train.
+    func newWay() {
+        guard !demo, !carried, var goal, goal.lost?.kind == .off, goal.lost?.finding != true,
+              let ride = current, [.recording, .paused].contains(ride.status),
+              let last = ride.points.last else { return }
+        if let asked = goal.asked, Date().timeIntervalSince(asked) < Self.pressEvery { return }
+        goal.lost?.finding = true
+        goal.asked = Date()
+        let heading = Self.going(ride, carried: carried) && !goal.alighted ? Geo.heading(ride.points) : nil
+        goal.alighted = false
+        self.goal = goal
+        Task { await reroute(from: last.coordinate, heading: heading, said: false, pressed: true) }
     }
 
     /// Whether the rider at the end of `trail` is riding away from the way:
@@ -929,12 +1107,20 @@ final class Store {
     /// time the rider is told the one thing left to tell: "You're off the
     /// way".
     ///
+    /// All of that where "Rerouting" was `said`. A new way asked without a
+    /// word arrives without one: no "Go straight" to finish a sentence
+    /// nobody began, and no "You're off the way" where none came back. One
+    /// the app asked for by itself is counted against the rider until they
+    /// ride a way (`Goal.unridden`); one they `pressed` for is not, and
+    /// clears the count.
+    ///
     /// Where the website answers more than one — up to five — the first
     /// is the way and the others are drawn faint beside it with a button
     /// each, and whichever the rider rides on becomes the way (`pick`).
     /// Ways by train are left out: a station is not something to turn
     /// towards mid-ride without being asked.
-    private func reroute(from here: CLLocationCoordinate2D, heading: Int?) async {
+    private func reroute(from here: CLLocationCoordinate2D, heading: Int?, said: Bool,
+                         pressed: Bool = false) async {
         guard let asked = goal else { return }
         let ways = await Search.ways(from: here, to: asked.spot.coordinate, heading: heading)
             .filter { $0.train == nil }
@@ -962,17 +1148,18 @@ final class Store {
             goal.lost?.finding = false
             goal.lost?.failed = Date()
             self.goal = goal
-            if first, goal.lost?.kind == .off { guide.warn(.off) }
+            if first, said, goal.lost?.kind == .off { guide.warn(.off) }
             return
         }
         goal.ways = ways
-        take(0, in: &goal, cut: false)
+        take(0, in: &goal, cut: !said)
         endPicking(&goal)
         // Measured from where the ride is now, not where it was asked: the
         // rider has gone on while the website answered.
         if ways.count > 1 { goal.picking = current?.metres ?? 0 }
+        goal.unridden = pressed ? 0 : goal.unridden + 1
         self.goal = goal
-        guide.rerouted()
+        if said { guide.rerouted() }
     }
 
     /// Save: on disk as waiting first, then sent.
