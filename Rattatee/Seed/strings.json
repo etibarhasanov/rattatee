@@ -539,6 +539,18 @@
     "et": "Tagasi teele",
     "ru": "Вернитесь на путь"
   },
+  "awayPlace": {
+    "az": "Birbaşa yerə",
+    "en": "Straight to the place",
+    "et": "Otse sihtkohta",
+    "ru": "Прямо к цели"
+  },
+  "awayNew": {
+    "az": "Yeni yol",
+    "en": "New way",
+    "et": "Uus tee",
+    "ru": "Новый путь"
+  },
   "lostRerouting": {
     "az": "Yeni yol axtarılır",
     "en": "Rerouting",

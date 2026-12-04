@@ -67,6 +67,16 @@ enum Turn: String {
         case .train: return "tram.fill"
         }
     }
+
+    /// Whether it is a corner the rider is told to take: one that riding
+    /// straight on would miss. Not "Go straight", arriving, a tunnel or a
+    /// station.
+    var corner: Bool {
+        switch self {
+        case .left, .right, .keepLeft, .keepRight, .around, .roundabout: return true
+        case .straight, .arrive, .tunnel, .train: return false
+        }
+    }
 }
 
 /// One corner of a way: which way it bends, the street it is onto, the exit
@@ -207,6 +217,15 @@ struct Way: Equatable {
         guard spot.off <= Self.astray,
               let step = steps.first(where: { $0.along > spot.along - spot.off }) else { return nil }
         return (step, max(0, step.along - spot.along))
+    }
+
+    /// Whether the way turns within `reach` of a spot `along` it: a corner
+    /// the rider was told to take (`Turn.corner`). A rider riding away from
+    /// the way there has missed the turn or declined it; anywhere else they
+    /// have turned off a way that goes straight on (`Store.follow`). A way
+    /// the website sent no corners for turns anywhere, for all this knows.
+    func turns(near along: Double, within reach: Double) -> Bool {
+        steps.isEmpty || steps.contains { $0.turn.corner && abs($0.along - along) <= reach }
     }
 
     /// One of the website's steps, placed on this way's line.
@@ -359,6 +378,14 @@ struct Goal: Equatable {
     /// away from it: `Store.leaving`. Started again with every new way.
     var trail: [Trace] = []
     var leaving = 0
+    /// How much of the way being followed the rider has ridden, in metres,
+    /// since it became the way; and how many new ways in a row the app
+    /// asked for them and they left before `Store.followFor` of that. The
+    /// first is started again with every new way and the second is not: it
+    /// is what makes the next new way quiet and later — FEWER NEW WAYS, AND
+    /// FEWER WORDS in Store.swift.
+    var followed = 0.0
+    var unridden = 0
     /// And how many fixes in a row the way was not followed by — too
     /// unsure, too fast, or on a train — were plainly far from it:
     /// `Store.note`.
@@ -472,11 +499,13 @@ struct When: Equatable {
     }
 }
 
-/// One point followed, as `Store.leaving` reads it: how far the ride was
-/// when it was kept, and how far from the way it is, both in metres.
+/// One point followed, as `Store.leaving` and `Store.beside` read it: how
+/// far the ride was when it was kept, how far from the way it is, and how
+/// far along the way the nearest spot on it is, all in metres.
 struct Trace: Equatable {
     let ridden: Double
     let off: Double
+    var along = 0.0
 }
 
 /// The rider has left the way to `Goal`, in one of two ways, and the row on
@@ -496,8 +525,11 @@ struct Trace: Equatable {
 /// and the new way arriving half a minute later with no word.
 ///
 /// When it is asked is `Store.follow`'s to say: at once for a rider plainly
-/// riding away, and after `Store.lostSeconds` of riding for one who is only
-/// beside the way, on the next street over. Where the website has more
+/// riding away, never for one on the next street over going the same way,
+/// and after `Store.lostSeconds` of riding for one who is neither. Until it
+/// is, and wherever the app holds back — beside the way, near the place,
+/// after new ways nobody rode — the row is an arrow with a button, *New
+/// way*, for the rider who is looking (`AwayRow`). Where the website has more
 /// than one new way, all of them are offered, quietly, and the one the
 /// rider rides on is the one they get: `Goal.picking`. Where it has none,
 /// "You're off the way" is what is left to say, once, and the row says it
@@ -521,6 +553,10 @@ struct Lost: Equatable {
     /// The last time it was asked and answered nothing, which the row then
     /// says. When it is asked again is `Goal.asked`'s to say.
     var failed: Date?
+    /// The row points at the place itself rather than back to the way:
+    /// the rider is nearly there, or has left two new ways in a row and is
+    /// plainly going their own (`Store.follow`).
+    var toPlace = false
 }
 
 /// Search and go, on the website's own search.
